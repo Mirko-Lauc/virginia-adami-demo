@@ -11,7 +11,34 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=1">
+  <link rel="stylesheet" href="css/styles.css?v=3">
+  <link rel="canonical" href="https://mirko-lauc.github.io/virginia-adami-demo/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_AR">
+  <meta property="og:title" content="Virginia Adami · Centro de Estética">
+  <meta property="og:description" content="Depilación láser Cristal 3D Plus y cuidado de la piel. Reservá tu turno online.">
+  <meta property="og:image" content="https://mirko-lauc.github.io/virginia-adami-demo/img/og.jpg">
+  <meta property="og:url" content="https://mirko-lauc.github.io/virginia-adami-demo/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BeautySalon",
+    "name": "Virginia Adami · Centro de Estética",
+    "description": "Depilación láser Cristal 3D Plus, Cristal Skin y asesoramiento skin care. 20 años de trayectoria.",
+    "image": "https://mirko-lauc.github.io/virginia-adami-demo/img/og.jpg",
+    "logo": "https://mirko-lauc.github.io/virginia-adami-demo/img/logo-va.png",
+    "telephone": "+54 9 2920 52-3672",
+    "url": "https://mirko-lauc.github.io/virginia-adami-demo/",
+    "address": { "@type": "PostalAddress", "streetAddress": "Dr. Baraja 227", "addressLocality": "Viedma", "addressRegion": "Río Negro", "addressCountry": "AR" },
+    "sameAs": ["https://www.instagram.com/estetica_v.a/"],
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Wednesday"], "opens": "12:00", "closes": "20:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Tuesday", "Thursday", "Friday"], "opens": "09:00", "closes": "17:00" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "14:00" }
+    ]
+  }
+  </script>
 </head>
 <body>
   <a class="skip" href="#turnos">Saltar a reservar turno</a>
@@ -143,7 +170,7 @@
             <div class="card__body">
               <h3>Cristal Skin</h3>
               <p>Tratamiento rejuvenecedor con láser. Mejora la textura, el tono y la luminosidad de la piel.</p>
-              <div class="card__foot"><b>$45.000</b><a class="link-arrow" href="#turnos" data-service="Cristal Skin (rejuvenecedor)">Reservar</a></div>
+              <div class="card__foot"><b>$45.000</b><a class="link-arrow js-book" data-t="cristal">Reservar</a></div>
             </div>
           </article>
           <article class="card">
@@ -151,7 +178,7 @@
             <div class="card__body">
               <h3>Asesoramiento skin care</h3>
               <p>Analizamos tu piel y armamos una rutina a tu medida: qué usar, cuándo y en qué orden.</p>
-              <div class="card__foot"><b>Consultar</b><a class="link-arrow" href="#turnos" data-service="Asesoramiento skin care">Reservar</a></div>
+              <div class="card__foot"><b>Consultar</b><a class="link-arrow js-book" data-t="skincare">Reservar</a></div>
             </div>
           </article>
           <article class="card">
@@ -166,43 +193,37 @@
       </div>
     </section>
 
-    <!-- TURNOS -->
+    <!-- TURNOS (Agendame) -->
     <section class="section section--deep" id="turnos">
       <div class="wrap book">
         <div class="book__txt">
-          <p class="eyebrow eyebrow--light">Turnos</p>
-          <h2>Reservá tu turno en un minuto</h2>
-          <p>Elegí qué te querés hacer, el día y el horario. Te llega la confirmación por WhatsApp.</p>
-          <ul class="hours" id="hoursList"></ul>
-          <p class="book__note">Los sábados se atiende con cita previa.</p>
-        </div>
-        <form class="book__card" id="bookForm" novalidate>
-          <div class="step">
-            <p class="step__title"><span>1</span>¿Qué te querés hacer?</p>
-            <div class="seg" id="serviceSeg"></div>
-            <p class="zones-picked" id="zonesPicked" hidden></p>
-          </div>
-          <div class="step">
-            <p class="step__title"><span>2</span>Elegí el día</p>
-            <div class="days" id="days" role="radiogroup" aria-label="Día del turno"></div>
-          </div>
-          <div class="step">
-            <p class="step__title"><span>3</span>Elegí el horario</p>
-            <div class="slots" id="slots" role="radiogroup" aria-label="Horario del turno"><p class="muted">Primero elegí un día.</p></div>
-          </div>
-          <div class="step">
-            <p class="step__title"><span>4</span>Tus datos</p>
-            <div class="row2">
-              <label class="field"><span>Nombre</span><input id="bName" autocomplete="name" placeholder="Tu nombre" required></label>
-              <label class="field"><span>¿Es tu primera vez?</span>
-                <select id="bFirst"><option>Sí, es mi primera sesión</option><option>No, ya vine antes</option></select>
-              </label>
+          <p class="eyebrow eyebrow--light">Turnos online</p>
+          <h2>Reservá tu turno cuando quieras, a cualquier hora</h2>
+          <p>Elegís el tratamiento, el día y el horario entre los que están libres de verdad. Sin crear cuenta ni bajar nada.</p>
+          <ul class="perks">
+            <li><span class="ico ico--sm" data-i="cal"></span><div><b>Horarios reales</b>Ves los turnos libres al instante, sin esperar respuesta.</div></li>
+            <li><span class="ico ico--sm" data-i="wa"></span><div><b>Recordatorio por WhatsApp</b>Te aviso el día anterior para que no se te pase.</div></li>
+            <li><span class="ico ico--sm" data-i="swap"></span><div><b>Confirmás o reprogramás</b>Desde el mismo link, con 24 h de anticipación.</div></li>
+          </ul>
+          <div class="wa-preview" aria-label="Ejemplo del recordatorio por WhatsApp">
+            <p class="wa-preview__head"><span class="wa-preview__dot"></span>Virginia Adami · Centro de Estética</p>
+            <div class="wa-preview__msg">
+              <p>¡Hola Lucía! Te recuerdo tu turno de <b>mañana martes a las 9:30</b> para <b>Depilación láser</b>.</p>
+              <p>Confirmalo o reprogramalo acá 👇<br><span class="wa-preview__link">Ver mi turno</span></p>
+              <small>18:02 ✓✓</small>
             </div>
           </div>
-          <p class="form-error" id="bError" role="alert" hidden></p>
-          <button class="btn btn--primary btn--block btn--lg" type="submit">Pedir turno por WhatsApp</button>
-          <p class="book__small">Demo: el pedido se envía por WhatsApp para confirmar.</p>
-        </form>
+        </div>
+        <div class="book__card">
+          <p class="book__kicker">¿Qué te querés hacer?</p>
+          <ul class="tlist" id="tlist"></ul>
+          <a class="btn btn--primary btn--block btn--lg js-book" data-t="">Ver todos los horarios libres</a>
+          <p class="book__alt">¿Preferís consultarme antes? <a class="js-wa" data-msg="Hola Virginia, quería consultar por un turno.">Escribime por WhatsApp</a></p>
+          <div class="book__hours">
+            <p class="book__kicker">Horarios de atención</p>
+            <ul class="hours hours--dark" id="hoursList"></ul>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -279,7 +300,7 @@
       </nav>
     </div>
     <div class="wrap footer__legal">
-      <span>Demo de diseño: fotos y reseñas de ejemplo.</span>
+      <span>© 2026 Virginia Adami · Centro de Estética · <a href="legal.html">Privacidad y aviso legal</a></span>
       <span>Hecho por <a href="https://mirkosistemas.com" target="_blank" rel="noopener">Mirko Sistemas</a></span>
     </div>
   </footer>
@@ -287,6 +308,6 @@
   <a class="wa-float js-wa" data-msg="Hola Virginia, quería hacerte una consulta." aria-label="Escribime por WhatsApp"></a>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/main.js?v=1"></script>
+  <script src="js/main.js?v=3"></script>
 </body>
 </html>

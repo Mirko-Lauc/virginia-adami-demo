@@ -8,6 +8,17 @@
   var WA = "542920523672";
   var MAP = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Dr. Baraja 227, Viedma, Río Negro");
 
+  // Turnos online con Agendame. "id" = id del tratamiento en Agendame (abre la reserva con ese tratamiento elegido).
+  var AGENDA = "https://virginiaadami.agendameturnos.com";
+  var TURNOS = [
+    { key: "laser1", nombre: "Depilación láser · 1 zona", dur: "20 min", precio: "Según la zona", id: "7dcd23af-6450-4fcc-a59d-b4634c90875e" },
+    { key: "laser2", nombre: "Depilación láser · 2 o 3 zonas", dur: "40 min", precio: "10% a 20% off", id: "e9398642-2b83-4a4d-be1c-51c7881666a3" },
+    { key: "laser4", nombre: "Depilación láser · 4 zonas o más", dur: "60 min", precio: "30% a 35% off", id: "6cdaa356-5e7d-4661-9589-63157a81c116" },
+    { key: "cristal", nombre: "Cristal Skin", dur: "60 min", precio: "$45.000", id: "71e8add8-8dd7-4659-b210-ba2aac3f802d" },
+    { key: "skincare", nombre: "Asesoramiento skin care", dur: "45 min", precio: "Consultar", id: "69fe0e82-e080-4222-862f-33787a9f1eec" },
+    { key: "consulta", nombre: "Consulta y evaluación", dur: "20 min", precio: "Consultar", id: "bad37119-fc1b-451e-a35c-fce1574a8703" }
+  ];
+
   var GRUPOS = [
     { nombre: "Rostro", zonas: [["Rostro completo", 24000], ["Bozo y mentón", 19000]] },
     { nombre: "Tronco", zonas: [["Axilas", 19000], ["Abdomen", 26000], ["Hombros", 18000], ["Espalda", 34000], ["Media espalda", 24000], ["Pecho", 28000]] },
@@ -47,6 +58,8 @@
   var ICONS = {
     wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>',
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>',
     ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
   };
 
@@ -108,100 +121,28 @@
     if (n && sub - d - c < sub) hint = (d + c > 0 ? "Ahorrás " + money(d + c) + ". " : "") + hint;
     $("#cHint").textContent = hint;
     $("#toBook").disabled = !n;
-    updatePicked();
     return total;
   }
   $("#zones").addEventListener("change", calc);
   $("#cash").addEventListener("change", calc);
   $("#toBook").addEventListener("click", function () {
-    setService("Depilación láser");
-    $("#turnos").scrollIntoView({ behavior: "smooth" });
+    var n = elegidas.length;
+    var t = turno(n >= 4 ? "laser4" : n >= 2 ? "laser2" : "laser1");
+    openBook(t);
+    toast("Abrimos tu reserva: " + t.nombre + ". Las zonas se confirman en el gabinete.");
   });
 
-  /* ---------- Reserva de turno ---------- */
-  var SERVICIOS = ["Depilación láser", "Cristal Skin (rejuvenecedor)", "Asesoramiento skin care", "Consulta / evaluación"];
-  var state = { service: null, day: null, slot: null };
+  /* ---------- Turnos online (Agendame) ---------- */
+  function turno(k) { return TURNOS.filter(function (t) { return t.key === k; })[0]; }
+  function bookUrl(t) { return AGENDA + (t && t.id ? "/?servicio=" + encodeURIComponent(t.id) : ""); }
+  function openBook(t) { window.open(bookUrl(t), "_blank", "noopener"); }
 
-  $("#serviceSeg").innerHTML = SERVICIOS.map(function (s) {
-    return '<button type="button" class="chip" role="radio" aria-checked="false" data-s="' + s + '">' + s + "</button>";
+  $("#tlist").innerHTML = TURNOS.map(function (t) {
+    return '<li><a class="trow js-book" data-t="' + t.key + '"><span class="trow__name">' + t.nombre +
+      '<small>' + t.dur + " · " + t.precio + '</small></span><span class="trow__go">Reservar</span></a></li>';
   }).join("");
-  $("#serviceSeg").addEventListener("click", function (e) {
-    var b = e.target.closest(".chip"); if (b) setService(b.dataset.s);
-  });
-  function setService(s) {
-    state.service = s;
-    $$("#serviceSeg .chip").forEach(function (b) { b.setAttribute("aria-checked", b.dataset.s === s); });
-    updatePicked();
-  }
-  function updatePicked() {
-    var el = $("#zonesPicked");
-    if (state.service !== "Depilación láser") { el.hidden = true; return; }
-    el.hidden = false;
-    el.innerHTML = elegidas.length
-      ? "Zonas: <b>" + elegidas.map(function (z) { return z.nombre; }).join(", ") + '</b>. <a href="#precios">Cambiar</a>'
-      : 'No elegiste zonas todavía. <a href="#precios">Elegilas en la lista de precios</a> o contalas por WhatsApp.';
-  }
-  $$("[data-service]").forEach(function (a) { a.addEventListener("click", function () { setService(a.dataset.service); }); });
-
-  var DIAS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
-  var DIAS_L = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
-  var MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
-  // Turnos ocupados de ejemplo (siempre los mismos para cada fecha)
-  function ocupado(d, h) { var k = d.getDate() * 31 + d.getMonth() * 7 + h * 13; return (k * 9301 + 49297) % 233280 / 233280 < 0.35; }
-
-  function slotsDe(d) {
-    var hs = HORARIOS[d.getDay()]; if (!hs) return [];
-    var out = [], now = new Date();
-    for (var m = hs[0] * 60; m < hs[1] * 60; m += 30) {
-      var t = new Date(d); t.setHours(0, m, 0, 0);
-      out.push({ txt: Math.floor(m / 60) + ":" + (m % 60 ? "30" : "00"), off: t < now || ocupado(d, m) });
-    }
-    return out;
-  }
-
-  var dias = [];
-  for (var i = 0; dias.length < 14; i++) {
-    var d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() + i);
-    dias.push(d);
-  }
-  $("#days").innerHTML = dias.map(function (d, i) {
-    var libres = slotsDe(d).some(function (s) { return !s.off; });
-    return '<button type="button" class="day" role="radio" aria-checked="false" data-i="' + i + '"' + (libres ? "" : " disabled") +
-      ' aria-label="' + DIAS_L[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()] + '"><small>' + (i === 0 ? "Hoy" : DIAS[d.getDay()]) + "</small><b>" + d.getDate() + "</b></button>";
-  }).join("");
-  $("#days").addEventListener("click", function (e) {
-    var b = e.target.closest(".day"); if (!b || b.disabled) return;
-    state.day = dias[+b.dataset.i]; state.slot = null;
-    $$("#days .day").forEach(function (x) { x.setAttribute("aria-checked", x === b); });
-    $("#slots").innerHTML = slotsDe(state.day).map(function (s) {
-      return '<button type="button" class="chip" role="radio" aria-checked="false"' + (s.off ? " disabled" : "") + ">" + s.txt + "</button>";
-    }).join("");
-  });
-  $("#slots").addEventListener("click", function (e) {
-    var b = e.target.closest(".chip"); if (!b || b.disabled) return;
-    state.slot = b.textContent;
-    $$("#slots .chip").forEach(function (x) { x.setAttribute("aria-checked", x === b); });
-  });
-
-  $("#bookForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var name = $("#bName").value.trim(), err = $("#bError");
-    var falta = !state.service ? "Elegí qué te querés hacer." : !state.day ? "Elegí un día." : !state.slot ? "Elegí un horario." : !name ? "Escribí tu nombre." : "";
-    if (falta) { err.textContent = falta; err.hidden = false; if (!name && state.slot) $("#bName").focus(); return; }
-    err.hidden = true;
-    var d = state.day;
-    var msg = "Hola Virginia! Soy " + name + " y quiero pedir un turno.\n\n" +
-      "• Servicio: " + state.service + "\n";
-    if (state.service === "Depilación láser" && elegidas.length) {
-      msg += "• Zonas: " + elegidas.map(function (z) { return z.nombre; }).join(", ") + "\n" +
-        "• Total estimado: " + money(calc()) + ($("#cash").checked ? " (pago en efectivo)" : "") + "\n";
-    }
-    msg += "• Día: " + DIAS_L[d.getDay()] + " " + d.getDate() + " de " + MESES[d.getMonth()] + "\n" +
-      "• Horario: " + state.slot + " h\n" +
-      "• " + $("#bFirst").value + "\n\n¿Me lo confirmás? Gracias!";
-    window.open(waLink(msg), "_blank", "noopener");
-    toast("Listo, te abrimos WhatsApp para confirmar el turno.");
+  $$(".js-book").forEach(function (a) {
+    a.href = bookUrl(turno(a.dataset.t)); a.target = "_blank"; a.rel = "noopener";
   });
 
   /* ---------- Reseñas y preguntas ---------- */
