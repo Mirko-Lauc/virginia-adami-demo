@@ -5,7 +5,7 @@
 (function () {
   "use strict";
 
-  var WA = "542920523672";
+  var WA = "5492920523672";
   var MAP = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Dr. Baraja 227, Viedma, Río Negro");
 
   // Turnos online con Agendame. "id" = id del tratamiento en Agendame (abre la reserva con ese tratamiento elegido).
@@ -152,6 +152,122 @@
   $("#faq").innerHTML = FAQ.map(function (f, i) {
     return "<details" + (i === 0 ? " open" : "") + "><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>";
   }).join("");
+
+  /* ---------- Tienda Siluma ----------
+     Productos de uso en casa del vademécum oficial de Siluma.
+     "precio": número en pesos, o null para "Consultar precio" (se completa con su lista). */
+  var CATS = [
+    { key: "todos", nombre: "Todos", desc: "Toda la línea de Siluma para usar en casa. Tocá una necesidad para ver solo lo que te sirve." },
+    { key: "limpieza", nombre: "Limpieza", desc: "El primer paso de toda rutina: limpiar y desmaquillar sin agredir la piel." },
+    { key: "hidratacion", nombre: "Hidratación", desc: "Línea Ultra: hidratación profunda y duradera para rostro, ojos y cuerpo." },
+    { key: "antiedad", nombre: "Antiedad", desc: "Para reafirmar y suavizar arrugas en la piel madura." },
+    { key: "sensible", nombre: "Piel sensible", desc: "Línea Soothing: calma, descongestiona y repara la piel sensible o irritada." },
+    { key: "manchas", nombre: "Manchas y renovación", desc: "Renuevan la piel, emparejan el tono y le devuelven la luminosidad." },
+    { key: "grasa", nombre: "Piel grasa y acné", desc: "Regulan el sebo y ayudan a prevenir imperfecciones." },
+    { key: "solar", nombre: "Protección solar", desc: "FPS 50+ para todos los días, también en invierno y durante los tratamientos." }
+  ];
+  var PRODUCTOS = [
+    { id: "micellar", nombre: "Micellar Water", tipo: "Agua micelar · Rostro", pres: "200 cc", cats: ["limpieza"], forma: "frasco", txt: "Limpia y desmaquilla en profundidad. Ideal para piel normal, mixta o grasa.", precio: null },
+    { id: "milk", nombre: "Cleansing Milk", tipo: "Leche de limpieza · Rostro", pres: "192 cc", cats: ["limpieza", "sensible"], forma: "frasco", txt: "Limpia y desmaquilla dejando la piel suave. Para piel normal a muy seca, incluso sensible.", precio: null },
+    { id: "ultra-cream", nombre: "Ultra Hydrating & Energizing Cream", tipo: "Crema hidratante energizante · Rostro", pres: "50 cc", cats: ["hidratacion"], forma: "pote", txt: "Hidratación intensa que dura todo el día y le da energía a la piel apagada.", precio: null },
+    { id: "ultra-eye", nombre: "Ultra Smoothing Eye Cream", tipo: "Crema suavizante · Contorno de ojos", pres: "20 cc", cats: ["hidratacion", "antiedad"], forma: "pomo", txt: "Suaviza las líneas de expresión del contorno de ojos.", precio: null },
+    { id: "ultra-serum", nombre: "Ultra Regenerating Serum", tipo: "Sérum regenerador · Rostro", pres: "30 cc", cats: ["hidratacion", "antiedad"], forma: "gotero", txt: "Hidrata y estimula el colágeno para una piel más firme.", precio: null },
+    { id: "body", nombre: "Hydrating & Emollient Cream", tipo: "Crema hidratante · Cuerpo", pres: "350 cc", cats: ["hidratacion"], forma: "frasco", txt: "Hidratación duradera para el cuerpo. Repara la piel seca.", precio: null },
+    { id: "adv-cream", nombre: "Advanced Lifting & Restructuring Cream", tipo: "Crema reafirmante · Rostro", pres: "50 cc", cats: ["antiedad"], forma: "pote", txt: "Reafirma y reestructura la piel madura, con textura liviana.", precio: null },
+    { id: "adv-eye", nombre: "Advanced Lifting Eye Cream", tipo: "Crema reafirmante · Contorno de ojos", pres: "20 cc", cats: ["antiedad"], forma: "pomo", txt: "Reafirma y atenúa arrugas, bolsas y ojeras.", precio: null },
+    { id: "repair", nombre: "Be Happy & Repair Lotion", tipo: "Loción reparadora · Rostro y cuerpo", pres: "200 cc", cats: ["sensible"], forma: "frasco", txt: "Equilibra, repara y regenera la piel sensibilizada.", precio: null },
+    { id: "detox", nombre: "Be Happy & Detox Lotion", tipo: "Loción detox · Rostro y cuerpo", pres: "", cats: ["sensible"], forma: "frasco", txt: "Equilibra, protege y previene los signos del estrés de la piel.", precio: null },
+    { id: "s-mask", nombre: "Soothing Light Silky Mask", tipo: "Máscara descongestiva · Rostro", pres: "50 cc", cats: ["sensible"], forma: "pote", txt: "Calma y descongestiona al instante la piel irritada.", precio: null },
+    { id: "s-serum", nombre: "Soothing Bio Serum", tipo: "Sérum descongestivo · Rostro", pres: "30 cc", cats: ["sensible"], forma: "gotero", txt: "Reduce el enrojecimiento y cuida la microbiota de la piel sensible.", precio: null },
+    { id: "aha", nombre: "AHA Renewing Cream", tipo: "Crema con ácido glicólico 10% · Rostro", pres: "50 g", cats: ["manchas", "antiedad"], forma: "pote", txt: "Renueva, ilumina y suaviza la textura de la piel.", precio: null },
+    { id: "glow", nombre: "Renewing Glow Serum", tipo: "Sérum renovador iluminador · Rostro", pres: "30 cc", cats: ["manchas"], forma: "gotero", txt: "Con ácido mandélico: reduce líneas finas, manchas y poros.", precio: null },
+    { id: "pha", nombre: "PHA Renewing Serum", tipo: "Sérum renovador con PHA · Rostro", pres: "30 cc", cats: ["manchas", "sensible"], forma: "gotero", txt: "Renueva con suavidad y da luminosidad, incluso en piel sensible.", precio: null },
+    { id: "lumiskin", nombre: "Lumiskin", tipo: "Emulsión despigmentante · Rostro", pres: "60 cc", cats: ["manchas"], forma: "pomo", txt: "Aclara las manchas poco a poco y empareja el tono.", precio: null },
+    { id: "acne", nombre: "Acne Balance", tipo: "Crema gel seborreguladora · Rostro", pres: "60 cc", cats: ["grasa"], forma: "pomo", txt: "Regula el sebo y ayuda a prevenir brotes en piel grasa.", precio: null },
+    { id: "fps-luz", nombre: "Protector solar FPS 50+ Luz Azul", tipo: "Emulsión toque seco · Rostro", pres: "50 g", cats: ["solar"], forma: "pomo", txt: "Protege del sol y de la luz azul de las pantallas. Se absorbe rápido.", precio: null },
+    { id: "fps-color", nombre: "Protector solar FPS 50+ Color", tipo: "Con color · Rostro", pres: "50 g", cats: ["solar"], forma: "pomo", txt: "Protege y unifica el tono de la piel.", precio: null },
+    { id: "fps-spray", nombre: "Protector solar FPS 50+ Spray", tipo: "Formato spray · Rostro", pres: "60 g", cats: ["solar"], forma: "spray", txt: "Liviano y práctico para reaplicar durante el día.", precio: null }
+  ];
+  var TINTE = { limpieza: "#DCE9EA", hidratacion: "#DDE4F0", antiedad: "#EBDDE6", sensible: "#E3ECDD", manchas: "#F3E6D3", grasa: "#E1ECE7", solar: "#F5E3CF" };
+  var FORMAS = {
+    frasco: '<rect x="44" y="14" width="12" height="10" rx="2"/><rect x="38" y="22" width="24" height="8" rx="3"/><rect x="30" y="30" width="40" height="68" rx="10"/>',
+    pote: '<rect x="26" y="46" width="48" height="12" rx="4"/><rect x="24" y="56" width="52" height="42" rx="12"/>',
+    pomo: '<rect x="40" y="86" width="20" height="12" rx="3"/><path d="M32 18h36l-5 68H37z"/>',
+    gotero: '<rect x="45" y="12" width="10" height="16" rx="5"/><rect x="41" y="28" width="18" height="10" rx="2"/><rect x="34" y="38" width="32" height="60" rx="9"/>',
+    spray: '<rect x="42" y="14" width="16" height="8" rx="2"/><rect x="46" y="22" width="8" height="8"/><rect x="36" y="30" width="28" height="68" rx="12"/>'
+  };
+  var TXT_Y = { frasco: 68, pote: 80, pomo: 56, gotero: 72, spray: 68 };
+  function prodImg(p) {
+    var bg = TINTE[p.cats[0]] || "#EEE";
+    return '<svg viewBox="-45 6 190 100" aria-hidden="true"><rect x="-45" width="190" height="110" fill="' + bg + '"/><g fill="#fff" stroke="#A8737B" stroke-width="1.4">' +
+      FORMAS[p.forma] + '</g><text x="50" y="' + TXT_Y[p.forma] + '" text-anchor="middle" font-family="Cormorant Garamond,serif" font-size="' + (p.forma === "pomo" ? 6.5 : 8) + '" fill="#8E5A63" letter-spacing="1.2">SILUMA</text></svg>';
+  }
+  var pesos = function (n) { return "$" + n.toLocaleString("es-AR"); };
+  var prod = function (id) { return PRODUCTOS.filter(function (p) { return p.id === id; })[0]; };
+  var cartData = {};
+  try { cartData = JSON.parse(localStorage.getItem("va-pedido") || "{}"); } catch (e) { cartData = {}; }
+  var catActual = "todos";
+
+  function qtyHtml(id) {
+    return '<span class="qty"><button type="button" data-dec="' + id + '" aria-label="Quitar uno">−</button><span>' + cartData[id] +
+      '</span><button type="button" data-add="' + id + '" aria-label="Sumar uno">+</button></span>';
+  }
+  function renderFilter() {
+    $("#shopFilter").innerHTML = CATS.map(function (c) {
+      var n = c.key === "todos" ? PRODUCTOS.length : PRODUCTOS.filter(function (p) { return p.cats.indexOf(c.key) > -1; }).length;
+      return '<button type="button" class="chip' + (c.key === catActual ? " is-on" : "") + '" data-c="' + c.key + '" aria-pressed="' + (c.key === catActual) + '">' + c.nombre + " <small>" + n + "</small></button>";
+    }).join("");
+    $("#shopDesc").textContent = CATS.filter(function (c) { return c.key === catActual; })[0].desc;
+  }
+  function renderGrid() {
+    var lista = PRODUCTOS.filter(function (p) { return catActual === "todos" || p.cats.indexOf(catActual) > -1; });
+    $("#shopGrid").innerHTML = lista.map(function (p) {
+      return '<article class="prod"><div class="prod__img">' + prodImg(p) + '</div><div class="prod__body">' +
+        '<p class="prod__type">' + p.tipo + (p.pres ? " · " + p.pres : "") + "</p><h3>" + p.nombre + "</h3><p>" + p.txt + "</p>" +
+        '<div class="prod__foot"><b>' + (p.precio ? pesos(p.precio) : "Consultar precio") + "</b>" +
+        (cartData[p.id] ? qtyHtml(p.id) : '<button type="button" class="btn btn--primary btn--sm" data-add="' + p.id + '">Agregar</button>') +
+        "</div></div></article>";
+    }).join("");
+  }
+  function save() { try { localStorage.setItem("va-pedido", JSON.stringify(cartData)); } catch (e) {} }
+  function items() { return Object.keys(cartData).filter(function (id) { return cartData[id] > 0 && prod(id); }); }
+  function renderCart() {
+    var ids = items(), total = 0, sinPrecio = false, count = 0;
+    ids.forEach(function (id) { var p = prod(id); count += cartData[id]; if (p.precio) total += p.precio * cartData[id]; else sinPrecio = true; });
+    $("#cartCount").textContent = count;
+    $("#cartBtn").hidden = !count;
+    $("#cartList").innerHTML = ids.length ? ids.map(function (id) {
+      var p = prod(id);
+      return '<li><div class="cart__img">' + prodImg(p) + '</div><div class="cart__name"><b>' + p.nombre + "</b><small>" + (p.pres || p.tipo) + "</small></div>" + qtyHtml(id) + "</li>";
+    }).join("") : '<li class="cart__empty">Todavía no agregaste productos.</li>';
+    $("#cartTotal").textContent = !count ? "" : sinPrecio ? count + (count === 1 ? " producto" : " productos") + " · te confirmo el total por WhatsApp" : "Total: " + pesos(total);
+    var msg = "Hola Virginia, quiero hacer este pedido de Siluma:\n" + ids.map(function (id) { var p = prod(id); return "• " + cartData[id] + " x " + p.nombre + (p.pres ? " (" + p.pres + ")" : ""); }).join("\n") +
+      "\n¿Me confirmás el precio y cuándo lo puedo retirar?";
+    $("#cartSend").href = waLink(msg);
+    $("#cartSend").classList.toggle("is-off", !count);
+  }
+  function refresh() { save(); renderGrid(); renderCart(); }
+  function openCart(on) { $("#cart").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; if (on) $(".cart__x").focus(); }
+
+  $("#shopFilter").addEventListener("click", function (e) {
+    var b = e.target.closest("[data-c]"); if (!b) return;
+    catActual = b.dataset.c; renderFilter(); renderGrid();
+  });
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest("[data-add]"), d = e.target.closest("[data-dec]");
+    if (a) {
+      var id = a.dataset.add, nuevo = !cartData[id];
+      cartData[id] = (cartData[id] || 0) + 1; refresh();
+      if (nuevo && a.closest("#shopGrid")) toast("Agregaste " + prod(id).nombre + " a tu pedido");
+    }
+    if (d) { var k = d.dataset.dec; cartData[k] = Math.max(0, (cartData[k] || 0) - 1); if (!cartData[k]) delete cartData[k]; refresh(); }
+    if (e.target.closest("[data-close]")) openCart(false);
+  });
+  $("#cartBtn").addEventListener("click", function () { openCart(true); });
+  $("#cartClear").addEventListener("click", function () { cartData = {}; refresh(); openCart(false); });
+  $("#cartSend").addEventListener("click", function (e) { if (!items().length) e.preventDefault(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#cart").hidden) openCart(false); });
+  renderFilter(); renderGrid(); renderCart();
 
   calc();
 })();
