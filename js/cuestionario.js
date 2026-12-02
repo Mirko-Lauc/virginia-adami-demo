@@ -7,7 +7,7 @@
 
   var PASOS = [
     { t: "Tu objetivo", i: "Lo primero: para qué querés la página. Con esto decido qué se ve más.", q: [
-      { id: "objetivos", tipo: "orden", t: "Ordená tus objetivos, del más importante al menos importante", h: "Usá las flechas para subir o bajar cada uno.",
+      { id: "objetivos", tipo: "orden", t: "Ordená tus objetivos, del más importante al menos importante", h: "Usá las flechas ▲ ▼ para subir o bajar cada uno.",
         items: ["Que me reserven más turnos de láser", "Vender más productos Siluma", "Que me encuentren clientas nuevas en Google e Instagram", "Contestar menos preguntas por WhatsApp", "Que se vea lo profesional que es mi trabajo"] },
       { id: "obj_otro", tipo: "text", t: "¿Hay otro objetivo que no esté en la lista?" },
       { id: "meta", tipo: "radio", t: "¿Cuántas clientas nuevas por mes te gustaría sumar?", o: ["1 a 5", "5 a 10", "10 a 20", "Más de 20", "No lo sé todavía"] },
@@ -25,7 +25,7 @@
       { id: "refs", tipo: "area", t: "¿Hay alguna página o Instagram que te guste cómo se ve?", h: "Pegá el link o escribí el nombre." }
     ]},
     { t: "El orden de tu página", i: "La portada va siempre arriba. El resto lo ordenás vos, y podés ocultar lo que no quieras.", q: [
-      { id: "secciones", tipo: "orden", ocultar: true, t: "Ordená las secciones como te gustaría verlas", h: "Flechas para mover. \"Ocultar\" la saca de la página.",
+      { id: "secciones", tipo: "orden", ocultar: true, t: "Ordená las secciones como te gustaría verlas", h: "Las flechas suben o bajan cada sección. El ojito la oculta de la página.",
         items: ["Depilación láser", "Precios y calculadora de zonas", "Cuidado de la piel (Cristal Skin y skin care)", "Tienda Siluma", "Turnos online", "Sobre mí", "Reseñas de Google", "Preguntas frecuentes", "Contacto y mapa"] },
       { id: "primero", tipo: "radio", t: "Apenas entran, ¿qué querés que hagan primero?", o: ["Reservar un turno", "Ver los precios", "Escribirme por WhatsApp", "Mirar la tienda Siluma"] },
       { id: "falta_sec", tipo: "area", t: "¿Falta alguna sección?" }
@@ -97,6 +97,8 @@
   var paso = typeof A._paso === "number" ? A._paso : 0;
   var $ = function (id) { return document.getElementById(id); };
   var savedT;
+  var EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+  var EYE_OFF = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
   function guardar() {
     A._paso = paso;
     try { localStorage.setItem(KEY, JSON.stringify(A)); } catch (e) {}
@@ -125,24 +127,25 @@
         var on = multi ? sel.indexOf(o) > -1 : sel === o;
         return '<label class="opt"><input type="' + (multi ? "checkbox" : "radio") + '" name="' + q.id + '" value="' + esc(o) + '"' + (on ? " checked" : "") + "><span>" + esc(o) + "</span></label>";
       }).join("");
-      return '<fieldset class="q"><legend>' + head + '</legend><div class="opts">' + ops + "</div>" + (q.otro ? campoOtro(q) : "") + "</fieldset>";
+      var corto = q.o.length >= 4 && q.o.every(function (o) { return o.length <= 24; });
+      return '<fieldset class="q"><legend>' + head + '</legend><div class="opts' + (corto ? " opts--2" : "") + '">' + ops + "</div>" + (q.otro ? campoOtro(q) : "") + "</fieldset>";
     }
     if (q.tipo === "orden") {
       var items = ordenVal(q);
       var lis = items.map(function (it, i) {
         return '<li class="' + (it.on ? "" : "off") + '"><span class="ord__n">' + (i + 1) + '</span><span class="ord__t">' + esc(it.t) + "</span>" +
-          (q.ocultar ? '<button type="button" class="sw" data-sw="' + q.id + '" data-i="' + i + '" aria-pressed="' + (!it.on) + '">' + (it.on ? "Ocultar" : "Oculta") + "</button>" : "") +
-          '<button type="button" class="ib" data-up="' + q.id + '" data-i="' + i + '" aria-label="Subir"' + (i === 0 ? " disabled" : "") + ">↑</button>" +
-          '<button type="button" class="ib" data-down="' + q.id + '" data-i="' + i + '" aria-label="Bajar"' + (i === items.length - 1 ? " disabled" : "") + ">↓</button></li>";
+          (q.ocultar ? '<button type="button" class="eye" data-sw="' + q.id + '" data-i="' + i + '" aria-pressed="' + (!it.on) + '" aria-label="' + (it.on ? "Ocultar " : "Mostrar ") + esc(it.t) + '" title="' + (it.on ? "Ocultar" : "Mostrar") + '">' + (it.on ? EYE : EYE_OFF) + "</button>" : "") +
+          '<span class="ord__mv"><button type="button" class="ib" data-up="' + q.id + '" data-i="' + i + '" aria-label="Subir"' + (i === 0 ? " disabled" : "") + ">▲</button>" +
+          '<button type="button" class="ib" data-down="' + q.id + '" data-i="' + i + '" aria-label="Bajar"' + (i === items.length - 1 ? " disabled" : "") + ">▼</button></span></li>";
       }).join("");
       return '<div class="q" role="group" aria-label="' + esc(q.t) + '">' + head + '<ol class="ord">' + lis + "</ol></div>";
     }
     if (q.tipo === "prioridad") {
       var pv = v || {};
-      var CH = [["ya", "Lo quiero ya", ""], ["luego", "Más adelante", "c-luego"], ["no", "No me interesa", "c-no"]];
+      var CH = [["ya", "Sí, ya", ""], ["luego", "Más adelante", "s-luego"], ["no", "No", "s-no"]];
       var its = q.items.map(function (it) {
-        return '<div class="pri__it"><span class="pri__t">' + esc(it[1]) + '</span><span class="pri__d">' + esc(it[2]) + '</span><div class="chips">' +
-          CH.map(function (c) { return '<button type="button" class="chip ' + c[2] + '" data-pri="' + q.id + '" data-k="' + it[0] + '" data-v="' + c[0] + '" aria-pressed="' + (pv[it[0]] === c[0]) + '">' + c[1] + "</button>"; }).join("") +
+        return '<div class="pri__it' + (pv[it[0]] === "ya" ? " is-ya" : "") + '"><span class="pri__t">' + esc(it[1]) + '</span><span class="pri__d">' + esc(it[2]) + '</span><div class="seg" role="group" aria-label="' + esc(it[1]) + '">' +
+          CH.map(function (c) { return '<button type="button" class="' + c[2] + '" data-pri="' + q.id + '" data-k="' + it[0] + '" data-v="' + c[0] + '" aria-pressed="' + (pv[it[0]] === c[0]) + '">' + c[1] + "</button>"; }).join("") +
           "</div></div>";
       }).join("");
       return '<div class="q">' + head + '<div class="pri">' + its + "</div></div>";
@@ -150,7 +153,7 @@
     if (q.tipo === "trio") {
       var tv = v || ["", "", ""];
       return '<div class="q">' + head + '<div class="trio">' + [0, 1, 2].map(function (i) {
-        return '<input class="in" data-trio="' + q.id + '" data-i="' + i + '" aria-label="Prioridad ' + (i + 1) + '" placeholder="' + (i + 1) + '." value="' + esc(tv[i] || "") + '">';
+        return '<div class="trio__row"><b>' + (i + 1) + '</b><input class="in" data-trio="' + q.id + '" data-i="' + i + '" aria-label="Prioridad ' + (i + 1) + '" value="' + esc(tv[i] || "") + '"></div>';
       }).join("") + "</div></div>";
     }
     return "";
@@ -162,13 +165,15 @@
     if (paso >= total) {
       $("form").hidden = true; $("end").hidden = false;
       var txt = resumen();
-      $("summary").textContent = txt;
+      $("summary").innerHTML = esc(txt).replace(/\*([^*\n]+)\*/g, "<b>$1</b>");
       $("sendWa").href = "https://wa.me/" + WA_MIRKO + "?text=" + encodeURIComponent(txt);
       $("barFill").style.width = "100%";
+      $("topStep").hidden = false; $("topStep").textContent = "Listo ✓";
     } else {
       var p = PASOS[paso];
       $("end").hidden = true; $("form").hidden = false;
       $("stepN").textContent = "Paso " + (paso + 1) + " de " + total;
+      $("topStep").hidden = false; $("topStep").textContent = (paso + 1) + " / " + total;
       $("stepT").textContent = p.t;
       $("stepI").textContent = p.i;
       $("stepQ").innerHTML = p.q.map(htmlQ).join("");
@@ -209,6 +214,7 @@
       v[d.k] = v[d.k] === d.v ? undefined : d.v;
       A[d.pri] = v; guardar();
       [].forEach.call(form.querySelectorAll('[data-pri="' + d.pri + '"][data-k="' + d.k + '"]'), function (c) { c.setAttribute("aria-pressed", v[d.k] === c.dataset.v); });
+      b.closest(".pri__it").classList.toggle("is-ya", v[d.k] === "ya");
     }
   });
   $("start").addEventListener("click", function () { mostrar(); guardar(); });
