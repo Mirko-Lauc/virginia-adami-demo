@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=5">
+  <link rel="stylesheet" href="css/styles.css?v=7">
   <link rel="canonical" href="https://mirko-lauc.github.io/virginia-adami-demo/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
@@ -52,6 +52,7 @@
       <nav class="nav" id="nav" aria-label="Principal">
         <a href="#laser">Depilación láser</a>
         <a href="#precios">Precios</a>
+        <a href="#promos">Promos</a>
         <a href="#piel">Cuidado de la piel</a>
         <a href="#tienda">Tienda</a>
         <a href="#preguntas">Preguntas</a>
@@ -76,8 +77,8 @@
           </div>
           <ul class="hero__facts">
             <li><b>20</b><span>años de<br>trayectoria</span></li>
-            <li><b>35%</b><span>de descuento<br>combinando zonas</span></li>
-            <li><b>10%</b><span>extra pagando<br>en efectivo</span></li>
+            <li><b data-v="maxdesc">35%</b><span>de descuento<br>combinando zonas</span></li>
+            <li><b data-v="efectivo">10%</b><span>extra pagando<br>en efectivo</span></li>
           </ul>
         </div>
         <div class="hero__media">
@@ -123,6 +124,17 @@
       </div>
     </section>
 
+    <!-- PROMOCIONES (se cargan desde el panel) -->
+    <section class="section section--promos" id="promos" hidden>
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">Promociones</p>
+          <h2>Promos del mes</h2>
+        </div>
+        <div class="promos" id="promoList"></div>
+      </div>
+    </section>
+
     <!-- PRECIOS -->
     <section class="section section--blush" id="precios">
       <div class="wrap">
@@ -139,7 +151,7 @@
             <div class="calc__rows">
               <div><span>Subtotal</span><b id="cSub">$0</b></div>
               <div class="calc__disc" id="cDiscRow" hidden><span id="cDiscLbl">Descuento</span><b id="cDisc"></b></div>
-              <label class="cash"><input type="checkbox" id="cash"><span class="cash__box"></span>Pago en efectivo <em>(10% off)</em></label>
+              <label class="cash"><input type="checkbox" id="cash"><span class="cash__box"></span>Pago en efectivo <em>(<span data-v="efectivo">10%</span> off)</em></label>
               <div class="calc__disc" id="cCashRow" hidden><span>Efectivo</span><b id="cCash"></b></div>
             </div>
             <div class="calc__total"><span>Total por sesión</span><b id="cTotal">$0</b></div>
@@ -148,11 +160,11 @@
           </aside>
         </div>
         <div class="tiers">
-          <div><b>2 zonas</b><span>10%</span></div>
-          <div><b>3 zonas</b><span>20%</span></div>
-          <div><b>4 zonas</b><span>30%</span></div>
-          <div><b>5 o más</b><span>35%</span></div>
-          <div class="tiers__pay"><b>Todos los medios de pago</b><span>10% off en efectivo</span></div>
+          <div><b>2 zonas</b><span data-d="2">10%</span></div>
+          <div><b>3 zonas</b><span data-d="3">20%</span></div>
+          <div><b>4 zonas</b><span data-d="4">30%</span></div>
+          <div><b>5 o más</b><span data-d="5">35%</span></div>
+          <div class="tiers__pay"><b>Todos los medios de pago</b><span><span data-v="efectivo">10%</span> off en efectivo</span></div>
         </div>
       </div>
     </section>
@@ -171,7 +183,7 @@
             <div class="card__body">
               <h3>Cristal Skin</h3>
               <p>Tratamiento rejuvenecedor con láser. Mejora la textura, el tono y la luminosidad de la piel.</p>
-              <div class="card__foot"><b>$45.000</b><a class="link-arrow js-book" data-t="cristal">Reservar</a></div>
+              <div class="card__foot"><b data-precio="cristal">$45.000</b><a class="link-arrow js-book" data-t="cristal">Reservar</a></div>
             </div>
           </article>
           <article class="card">
@@ -179,7 +191,7 @@
             <div class="card__body">
               <h3>Asesoramiento skin care</h3>
               <p>Analizamos tu piel y armamos una rutina a tu medida: qué usar, cuándo y en qué orden.</p>
-              <div class="card__foot"><b>Consultar</b><a class="link-arrow js-book" data-t="skincare">Reservar</a></div>
+              <div class="card__foot"><b data-precio="skincare">Consultar</b><a class="link-arrow js-book" data-t="skincare">Reservar</a></div>
             </div>
           </article>
           <article class="card">
@@ -292,15 +304,15 @@
         <div class="contact__card">
           <h2 class="script">Horarios</h2>
           <ul class="hours hours--dark" id="hoursList2"></ul>
-          <p class="muted">Sábados con cita previa.</p>
+          <p class="muted" data-v="nota">Sábados con cita previa.</p>
         </div>
         <div class="contact__txt">
           <p class="eyebrow">Visitame</p>
           <h2>Te espero en el gabinete</h2>
           <ul class="info">
-            <li><span class="ico" data-i="pin"></span><div><b>Dirección</b>Dr. Baraja 227</div></li>
-            <li><span class="ico" data-i="wa"></span><div><b>WhatsApp</b>2920 52-3672</div></li>
-            <li><span class="ico" data-i="ig"></span><div><b>Instagram</b><a href="https://www.instagram.com/estetica_v.a/" target="_blank" rel="noopener">@estetica_v.a</a></div></li>
+            <li><span class="ico" data-i="pin"></span><div><b>Dirección</b><span data-v="direccion">Dr. Baraja 227</span></div></li>
+            <li><span class="ico" data-i="wa"></span><div><b>WhatsApp</b><span data-v="wa">2920 52-3672</span></div></li>
+            <li><span class="ico" data-i="ig"></span><div><b>Instagram</b><a data-v="ig" href="https://www.instagram.com/estetica_v.a/" target="_blank" rel="noopener">@estetica_v.a</a></div></li>
           </ul>
           <div class="hero__cta">
             <a class="btn btn--primary" id="mapBtn" target="_blank" rel="noopener">Cómo llegar</a>
@@ -319,7 +331,7 @@
       </nav>
     </div>
     <div class="wrap footer__legal">
-      <span>© 2026 Virginia Adami · Centro de Estética · <a href="legal.html">Privacidad y aviso legal</a></span>
+      <span>© 2026 Virginia Adami · Centro de Estética · <a href="legal.html">Privacidad y aviso legal</a> · <a href="admin.html">Panel</a></span>
       <span>Hecho por <a href="https://mirkosistemas.com" target="_blank" rel="noopener">Mirko Sistemas</a></span>
     </div>
   </footer>
@@ -331,8 +343,9 @@
       <div class="cart__head"><h3 id="cartTitle">Tu pedido</h3><button class="cart__x" type="button" data-close aria-label="Cerrar">×</button></div>
       <ul class="cart__list" id="cartList"></ul>
       <div class="cart__foot">
+        <label class="cart__who"><span>Tu nombre</span><input id="cartName" autocomplete="name" maxlength="40" placeholder="Así sé de quién es el pedido"></label>
         <p class="cart__total" id="cartTotal"></p>
-        <p class="cart__note">Retirás en el gabinete, Dr. Baraja 227. Te confirmo la disponibilidad por WhatsApp antes de prepararlo.</p>
+        <p class="cart__note">Retirás en el gabinete, <span data-v="direccion">Dr. Baraja 227</span>. Te confirmo la disponibilidad por WhatsApp antes de prepararlo.</p>
         <a class="btn btn--primary btn--block" id="cartSend" target="_blank" rel="noopener">Enviar pedido por WhatsApp</a>
         <button class="cart__clear" type="button" id="cartClear">Vaciar pedido</button>
       </div>
@@ -341,6 +354,8 @@
   <a class="wa-float js-wa" data-msg="Hola Virginia, quería hacerte una consulta." aria-label="Escribime por WhatsApp"></a>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="js/main.js?v=5"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/store.js?v=7"></script>
+  <script src="js/main.js?v=7"></script>
 </body>
 </html>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel · Virginia Adami Centro de Estética</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#5E3540">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css?v=7">
+  <link rel="stylesheet" href="css/admin.css?v=7">
+</head>
+<body class="admin">
+  <!-- INGRESO -->
+  <section class="login" id="login">
+    <form class="login__card" id="loginForm">
+      <img src="img/logo-va.png" alt="Virginia Adami, Centro de Estética" width="170" height="116">
+      <h1>Tu panel</h1>
+      <p>Cambiá precios y promociones, cargá productos y mirá tus pedidos.</p>
+      <label class="field"><span>Usuario</span><input value="virginia" autocomplete="username"></label>
+      <label class="field"><span>Contraseña</span><input type="password" value="demo1234" autocomplete="current-password"></label>
+      <button class="btn btn--primary btn--block" type="submit">Entrar al panel</button>
+      <p class="login__note">Demo: entrá con los datos que ya están cargados. Los cambios se ven en la página desde este mismo navegador.</p>
+      <a class="login__back" href="index.html">← Volver a la página</a>
+    </form>
+  </section>
+
+  <!-- PANEL -->
+  <div class="app" id="app" hidden>
+    <aside class="side">
+      <div class="side__brand"><img src="img/mark-va-blanco.png" alt="" width="46" height="36"><div><b>Virginia Adami</b><small>tu panel</small></div></div>
+      <nav class="side__nav" id="sideNav" aria-label="Secciones del panel"></nav>
+      <div class="side__foot">
+        <a class="side__link" href="index.html" target="_blank" rel="noopener" id="viewSite"></a>
+        <button class="side__link" type="button" id="logout"></button>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div><p class="eyebrow">Panel</p><h1 id="title">Inicio</h1></div>
+        <div class="topbar__actions" id="topActions"></div>
+      </header>
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <!-- FORMULARIO DE PRODUCTO -->
+  <dialog class="modal modal--form" id="pModal" aria-labelledby="pTitle">
+    <form id="pForm" method="dialog">
+      <div class="pform__head"><h2 id="pTitle">Nuevo producto</h2><button type="button" class="icon-btn" id="pClose" aria-label="Cerrar"></button></div>
+      <div class="pform">
+        <div class="pform__img">
+          <div class="drop" id="drop">
+            <img id="pPreview" alt="" hidden>
+            <div class="drop__empty" id="dropEmpty"><span id="dropIco"></span><b>Subí una foto</b><small>Tocá acá o arrastrá la imagen</small></div>
+          </div>
+          <input type="file" id="pFile" accept="image/*" hidden>
+          <button type="button" class="btn btn--ghost btn--block btn--sm" id="pPick">Elegir foto</button>
+        </div>
+        <div class="pform__fields">
+          <label class="field"><span>Nombre del producto</span><input id="pName" required maxlength="60" placeholder="Ej.: Agua micelar"></label>
+          <div class="row2">
+            <label class="field"><span>Tipo</span><input id="pTipo" maxlength="50" placeholder="Ej.: Limpieza · Rostro"></label>
+            <label class="field"><span>Precio</span><div class="money-in"><b>$</b><input id="pPrice" type="number" inputmode="numeric" min="0" step="100" placeholder="26000"></div><small>Vacío = "Consultar precio"</small></label>
+          </div>
+          <label class="field"><span>Descripción</span><textarea id="pDesc" rows="3" maxlength="240" placeholder="Para qué sirve y para qué tipo de piel"></textarea></label>
+          <fieldset class="field cats-pick"><legend>Categorías</legend><div id="pCats"></div></fieldset>
+          <div class="toggles">
+            <label class="tgl"><input type="checkbox" id="pStock" checked><span></span>Hay stock</label>
+            <label class="tgl"><input type="checkbox" id="pVis" checked><span></span>Se ve en la página</label>
+          </div>
+        </div>
+      </div>
+      <div class="pform__foot">
+        <button type="button" class="btn btn--ghost btn--danger" id="pDelete" hidden>Eliminar</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--ghost" id="pCancel">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Guardar producto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- FORMULARIO DE PROMO -->
+  <dialog class="modal modal--small" id="mModal" aria-labelledby="mTitle">
+    <form id="mForm" method="dialog">
+      <div class="pform__head"><h2 id="mTitle">Nueva promo</h2><button type="button" class="icon-btn" id="mClose" aria-label="Cerrar"></button></div>
+      <div class="mform">
+        <label class="field"><span>Título</span><input id="mTit" required maxlength="50" placeholder="Ej.: Piernas completas + cavado"></label>
+        <label class="field"><span>Detalle</span><textarea id="mTxt" rows="3" maxlength="160" placeholder="Ej.: 25% off en la misma sesión, todo diciembre."></textarea></label>
+        <div class="row2">
+          <label class="field"><span>Etiqueta (opcional)</span><input id="mTag" maxlength="12" placeholder="Ej.: 25% off"></label>
+          <label class="field"><span>Válida hasta</span><input id="mHasta" type="date"><small>Al vencer se saca sola de la página</small></label>
+        </div>
+        <label class="tgl"><input type="checkbox" id="mAct" checked><span></span>Se ve en la página</label>
+      </div>
+      <div class="pform__foot">
+        <button type="button" class="btn btn--ghost btn--danger" id="mDelete" hidden>Eliminar</button>
+        <span class="grow"></span>
+        <button type="button" class="btn btn--ghost" id="mCancel">Cancelar</button>
+        <button type="submit" class="btn btn--primary">Guardar promo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="js/data.js?v=7"></script>
+  <script src="js/store.js?v=7"></script>
+  <script src="js/admin.js?v=7"></script>
+</body>
+</html>

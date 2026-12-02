@@ -1,0 +1,88 @@
+/* =========================================================
+   VIRGINIA ADAMI · Datos de la página
+   Todo lo que se cambia desde el panel (admin.html) sale de acá.
+   En la demo, los cambios del panel se guardan en el navegador (js/store.js).
+   ========================================================= */
+window.VA_DEFAULT = {
+  local: {
+    wa: "5492920523672",
+    waVisible: "2920 52-3672",
+    direccion: "Dr. Baraja 227",
+    ciudad: "Viedma, Río Negro",
+    instagram: "estetica_v.a",
+    linkResena: "https://www.google.com/maps/search/?api=1&query=Virginia+Adami+Centro+de+Est%C3%A9tica+Viedma",
+    aviso: "Diciembre: piernas completas + cavado con 25% off. Reservá tu turno online."
+  },
+  horarios: [
+    { dias: "Lunes y miércoles", horas: "12:00 a 20:00 h", d: [1, 3] },
+    { dias: "Martes, jueves y viernes", horas: "9:00 a 17:00 h", d: [2, 4, 5] },
+    { dias: "Sábados", horas: "9:00 a 14:00 h", d: [6] },
+    { dias: "Domingos", horas: "Cerrado", d: [0] }
+  ],
+  notaHorario: "Sábados con cita previa.",
+  zonas: [
+    { nombre: "Rostro", zonas: [{ n: "Rostro completo", p: 24000 }, { n: "Bozo y mentón", p: 19000 }] },
+    { nombre: "Tronco", zonas: [{ n: "Axilas", p: 19000 }, { n: "Abdomen", p: 26000 }, { n: "Hombros", p: 18000 }, { n: "Espalda", p: 34000 }, { n: "Media espalda", p: 24000 }, { n: "Pecho", p: 28000 }] },
+    { nombre: "Extremidades superiores", zonas: [{ n: "Brazo completo", p: 27000 }, { n: "Medio brazo", p: 18000 }] },
+    { nombre: "Pelvis", zonas: [{ n: "Cavado completo", p: 28000 }, { n: "Cavado simple", p: 24000 }, { n: "Glúteos", p: 20000 }] },
+    { nombre: "Extremidades inferiores", zonas: [{ n: "Media pierna alta", p: 32000 }, { n: "Media pierna baja", p: 28000 }, { n: "Piernas completas", p: 46000 }] },
+    { nombre: "Otras", zonas: [{ n: "Zonas pequeñas", p: 15000 }] }
+  ],
+  // % de descuento según cuántas zonas se combinan en la misma sesión (5 = 5 o más)
+  descuentos: { 2: 10, 3: 20, 4: 30, 5: 35 },
+  efectivo: 10,
+  // Precio de los tratamientos de piel (null = "Consultar")
+  tratamientos: [
+    { key: "cristal", nombre: "Cristal Skin", precio: 45000 },
+    { key: "skincare", nombre: "Asesoramiento skin care", precio: null },
+    { key: "consulta", nombre: "Consulta y evaluación", precio: null }
+  ],
+  promos: [
+    { id: "pr1", titulo: "Piernas completas + cavado", texto: "25% off en la misma sesión, todo diciembre.", etiqueta: "25% off", hasta: "2026-12-31", activa: true },
+    { id: "pr2", titulo: "Cristal Skin de a dos", texto: "Venís con una amiga y la segunda sesión tiene 20% off.", etiqueta: "2x", hasta: "2026-12-20", activa: true }
+  ],
+      cats: [
+      { key: "todos", nombre: "Todos", desc: "Los productos Siluma que tengo en el centro. Tocá una categoría para ver solo lo que buscás." },
+      { key: "limpieza", nombre: "Limpieza", desc: "El primer paso de toda rutina: limpiar y desmaquillar sin agredir la piel." },
+      { key: "lociones", nombre: "Lociones", desc: "Brumas Be Happy para rostro y cuerpo: calman, reparan y protegen." },
+      { key: "serums", nombre: "Serums", desc: "Activos concentrados para tratar lo que tu piel necesita." },
+      { key: "renovadores", nombre: "Renovadores", desc: "Renuevan la piel, mejoran la textura y le devuelven la luminosidad." },
+      { key: "cremas", nombre: "Cremas", desc: "Hidratación, reparación y firmeza para todos los días." },
+      { key: "ojos", nombre: "Contorno de ojos", desc: "Para bolsas, ojeras y líneas de expresión." },
+      { key: "especiales", nombre: "Fórmulas especiales", desc: "Para manchas, rojeces y piel grasa con tendencia acneica." },
+      { key: "solar", nombre: "Protección solar", desc: "FPS 50+ para todos los días, también en invierno y durante los tratamientos." },
+      { key: "cuerpo", nombre: "Cuerpo y labios", desc: "Cuidado para el cuerpo y los labios." }
+    ],
+      productos: [
+      { id: "agua-micelar", img: "img/siluma/agua-micelar.jpg", visible: true, stock: true, nombre: "Agua micelar", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 26000, txt: "Limpia y desmaquilla en un solo paso, con aceite de almendras. Apta para todo tipo de piel, incluso sensible." },
+      { id: "leche-limpieza", img: "img/siluma/leche-limpieza.jpg", visible: true, stock: true, nombre: "Leche de limpieza", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 26800, txt: "Emulsión cremosa que retira impurezas sin frotar ni resecar. Para piel normal, seca o sensibilizada." },
+      { id: "gel-limpieza", img: "img/siluma/gel-limpieza.jpg", visible: true, stock: true, nombre: "Gel de limpieza", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 28700, txt: "Limpieza fresca y profunda con hamamelis, que respeta el pH. Ideal para piel mixta, grasa o sensible." },
+      { id: "locion-antioxidante", img: "img/siluma/locion-antioxidante.jpg", visible: true, stock: true, nombre: "Loción antioxidante Be Happy", tipo: "Bruma · Rostro y cuerpo", cats: ["lociones"], precio: 37500, txt: "Con niacinamida y granada: revitaliza y protege la piel del estrés ambiental y la polución." },
+      { id: "locion-reparadora", img: "img/siluma/locion-reparadora.jpg", visible: true, stock: true, nombre: "Loción reparadora Be Happy", tipo: "Bruma · Rostro y cuerpo", cats: ["lociones"], precio: 40100, txt: "Con centella asiática y pantenol: descongestiona, calma las rojeces y repara." },
+      { id: "soothing-serum", img: "img/siluma/soothing-serum.jpg", visible: true, stock: true, nombre: "Soothing Bio Serum", tipo: "Serum descongestivo · Rostro", cats: ["serums"], precio: 44100, txt: "Protege, restaura e hidrata. Equilibra la microbiota y fortalece las defensas de la piel sensible." },
+      { id: "serum-antioxidante", img: "img/siluma/serum-antioxidante.jpg", visible: true, stock: true, nombre: "Serum antioxidante", tipo: "Serum · Rostro", cats: ["serums"], precio: 52400, txt: "Potente efecto antioxidante que ayuda a prevenir y corregir los signos del fotoenvejecimiento." },
+      { id: "serum-pha", img: "img/siluma/serum-pha.jpg", visible: true, stock: true, nombre: "Serum renovador PHA", tipo: "Gluconolactona 10% · Rostro", cats: ["serums", "renovadores"], precio: 45300, txt: "Mejora la textura y da luminosidad. Previene el fotoenvejecimiento e hidrata en profundidad." },
+      { id: "serum-mandelico", img: "img/siluma/serum-mandelico.jpg", visible: true, stock: true, nombre: "Serum renovador iluminador mandélico", tipo: "Ácido mandélico 10% · Rostro", cats: ["serums", "renovadores"], precio: 46200, txt: "Renueva la piel para reducir líneas finas, manchas y poros dilatados. Bien tolerado." },
+      { id: "serum-duo", img: "img/siluma/serum-duo.jpg", visible: true, stock: true, nombre: "Serum dúo renovador", tipo: "Rostro y cuerpo", cats: ["renovadores"], precio: 44100, txt: "Con alfa y beta hidroxiácidos: renueva, purifica e hidrata. Reduce imperfecciones en piel seborreica." },
+      { id: "crema-reparadora", img: "img/siluma/crema-reparadora.jpg", visible: true, stock: true, nombre: "Crema reparadora sedificada", tipo: "Crema-gel · Línea Sensitive", cats: ["cremas"], precio: 48000, txt: "Fresca y ultra liviana: calma, repara y atenúa el enrojecimiento. Ideal después del sol o de tratamientos." },
+      { id: "crema-ultra", img: "img/siluma/crema-ultra.jpg", visible: true, stock: true, nombre: "Crema ultra hidratante", tipo: "Hidratante energizante · Rostro", cats: ["cremas"], precio: 50300, txt: "Hidratación duradera que aumenta las reservas de agua de la piel. Hipoalergénica, libre de parabenos." },
+      { id: "crema-reafirmante", img: "img/siluma/crema-reafirmante.jpg", visible: true, stock: true, nombre: "Crema reafirmante avanzada", tipo: "Reafirmante · Rostro", cats: ["cremas"], precio: 55700, txt: "Reafirma y atenúa arrugas, reorganiza el colágeno e hidrata en profundidad. Hipoalergénica." },
+      { id: "ojos-ultra-360", img: "img/siluma/ojos-ultra-360.jpg", visible: true, stock: true, nombre: "Contorno de ojos Ultra 360", tipo: "Contorno de ojos", cats: ["ojos"], precio: 45700, txt: "Péptido de efecto lifting, árnica y castaño de Indias: descongestiona bolsas y atenúa ojeras." },
+      { id: "ojos-well-age", img: "img/siluma/ojos-well-age.jpg", visible: true, stock: true, nombre: "Contorno de ojos Well Age", tipo: "Reafirmante · Contorno de ojos", cats: ["ojos"], precio: 46100, txt: "Para piel madura: efecto tensor sobre líneas de expresión, más elasticidad y una mirada revitalizada." },
+      { id: "acne-balance", img: "img/siluma/acne-balance.jpg", visible: true, stock: true, nombre: "Acne Balance", tipo: "Crema gel seborreguladora", cats: ["especiales"], precio: 51800, txt: "Regula el sebo y reduce imperfecciones en piel grasa para prevenir nuevos brotes." },
+      { id: "lumiskin", img: "img/siluma/lumiskin.jpg", visible: true, stock: true, nombre: "Lumiskin", tipo: "Emulsión despigmentante · Rostro", cats: ["especiales"], precio: 53000, txt: "Aclara y previene las manchas poco a poco, para un tono más parejo y luminoso." },
+      { id: "redness-control", img: "img/siluma/redness-control.jpg", visible: true, stock: true, nombre: "Redness Control", tipo: "Emulsión para rojeces · Rostro", cats: ["especiales"], precio: 57300, txt: "Atenúa el enrojecimiento, hidrata, suaviza y ayuda a restaurar la barrera protectora." },
+      { id: "fps-color", img: "img/siluma/fps-color.jpg", visible: true, stock: true, nombre: "Protector solar FPS 50+ Color", tipo: "Con color · Rostro", cats: ["solar"], precio: 49600, txt: "Protege del sol y unifica el tono, adaptándose a cualquier fototipo. Emulsión liviana." },
+      { id: "fps-luz-azul", img: "img/siluma/fps-luz-azul.jpg", visible: true, stock: true, nombre: "Protector solar FPS 50+ Luz Azul", tipo: "UVB/UVA · Rostro", cats: ["solar"], precio: 50300, txt: "Protege de los rayos UV y de la luz azul de las pantallas. Hipoalergénico." },
+      { id: "fps-spray", img: "img/siluma/fps-spray.jpg", visible: true, stock: true, nombre: "Protector solar FPS 50+ Spray", tipo: "Spray resistente al agua · Rostro", cats: ["solar"], precio: 50700, txt: "Emulsión fluida en spray, práctica para reaplicar. Protege de los rayos UV y la luz azul." },
+      { id: "crema-corporal", img: "img/siluma/crema-corporal.jpg", visible: true, stock: true, nombre: "Crema hidratante corporal", tipo: "Hidratante y emoliente · Cuerpo", cats: ["cuerpo", "cremas"], precio: 44100, txt: "Hidratación duradera y extrema suavidad para la piel del cuerpo. Sin parabenos ni fragancia." },
+      { id: "cera-labial", img: "img/siluma/cera-labial.jpg", visible: true, stock: true, nombre: "Cera labial reparadora", tipo: "Labios", cats: ["cuerpo"], precio: 23200, txt: "Ceras y mantecas vegetales que reparan, suavizan e hidratan los labios en forma duradera." }
+    ],
+  pedidos: [
+    { id: "P-0002", cliente: "Carolina Ruiz", tel: "2920 000102", fecha: "2026-12-01T18:40:00", estado: "Nuevo",
+      items: [{ id: "crema-reparadora", nombre: "Crema reparadora sedificada", qty: 1, precio: 48000 }, { id: "fps-color", nombre: "Protector solar FPS 50+ Color", qty: 1, precio: 49600 }] },
+    { id: "P-0001", cliente: "Laura Gómez", tel: "2920 000101", fecha: "2026-11-30T11:15:00", estado: "Listo para retirar",
+      items: [{ id: "agua-micelar", nombre: "Agua micelar", qty: 1, precio: 26000 }, { id: "gel-limpieza", nombre: "Gel de limpieza", qty: 1, precio: 28700 }] }
+  ],
+  solicitudes: []
+};

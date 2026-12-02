@@ -1,0 +1,369 @@
+/* Panel de Virginia Adami (demo: guarda en el navegador, ver js/store.js) */
+(function () {
+  "use strict";
+  var D = VA.load(), esc = VA.esc, money = VA.pesos;
+  var $ = function (id) { return document.getElementById(id); };
+  var content = $("content"), view = "inicio";
+  var AGENDA = "https://virginiaadami.agendameturnos.com";
+
+  var P = {
+    home: '<path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/>',
+    tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8Z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
+    price: '<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    box: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/>',
+    cart: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+    star: '<path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>',
+    cal: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.82 1.17V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.18 14H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.18V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.82 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.82 10H21a2 2 0 1 1 0 4h-.09A1.65 1.65 0 0 0 19.4 15Z"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    x: '<path d="M18 6 6 18M6 6l12 12"/>',
+    trash: '<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',
+    edit: '<path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+    image: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/>',
+    eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+    logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/>',
+    send: '<path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>',
+    copy: '<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+    check: '<path d="M20 6 9 17l-5-5"/>',
+    store: '<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/>',
+    msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+    clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
+  };
+  var WAI = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
+  function I(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (P[n] || "") + "</svg>"; }
+  function save(msg) { if (VA.save(D)) toast(msg || "Guardado. Ya se ve en la página."); else toast("No hay más espacio. Probá con fotos más livianas."); }
+  function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2800); }
+  function totalPedido(p) { return p.items.reduce(function (s, it) { return s + it.precio * it.qty; }, 0); }
+  function cuando(iso) { try { return new Date(iso).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return iso; } }
+  function slug(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-"); }
+  function telWa(t) { t = String(t || "").replace(/\D/g, ""); if (!t) return ""; return t.indexOf("54") === 0 ? t : "549" + t; }
+
+  /* ---------- Ingreso ---------- */
+  function enter() { $("login").hidden = true; $("app").hidden = false; go(location.hash.slice(1) || "inicio"); }
+  $("loginForm").addEventListener("submit", function (e) { e.preventDefault(); try { sessionStorage.setItem("va_in", "1"); } catch (x) {} enter(); });
+  $("logout").innerHTML = I("logout") + "<span>Salir</span>";
+  $("logout").addEventListener("click", function () { try { sessionStorage.removeItem("va_in"); } catch (x) {} location.hash = ""; location.reload(); });
+  $("viewSite").innerHTML = I("eye") + "<span>Ver mi página</span>";
+
+  /* ---------- Navegación ---------- */
+  var VIEWS = [
+    ["inicio", "Inicio", "home"], ["promos", "Promociones", "tag"], ["precios", "Precios", "price"],
+    ["tienda", "Tienda Siluma", "box"], ["pedidos", "Pedidos", "cart"], ["turnos", "Turnos", "cal"],
+    ["resenas", "Pedir reseñas", "star"], ["datos", "Datos y horarios", "settings"]
+  ];
+  function drawNav() {
+    var nuevos = D.pedidos.filter(function (p) { return p.estado === "Nuevo"; }).length;
+    $("sideNav").innerHTML = VIEWS.map(function (v) {
+      var on = view === v[0], badge = v[0] === "pedidos" && nuevos ? nuevos : "";
+      return '<a href="#' + v[0] + '" class="side__item' + (on ? " is-on" : "") + '"' + (on ? ' aria-current="page"' : "") + ">" + I(v[2]) + "<span>" + v[1] + "</span>" + (badge ? '<em class="badge">' + badge + "</em>" : "") + "</a>";
+    }).join("");
+  }
+  window.addEventListener("hashchange", function () { if (!$("app").hidden) go(location.hash.slice(1)); });
+  function go(v) {
+    if (!R[v]) v = "inicio"; view = v;
+    $("title").textContent = VIEWS.filter(function (x) { return x[0] === v; })[0][1];
+    $("topActions").innerHTML = ""; drawNav(); content.innerHTML = ""; R[v](); window.scrollTo(0, 0);
+  }
+  var R = {};
+
+  /* ---------- Inicio ---------- */
+  R.inicio = function () {
+    var nuevos = D.pedidos.filter(function (p) { return p.estado === "Nuevo"; });
+    var vis = D.productos.filter(function (p) { return p.visible !== false; }).length;
+    var sinStock = D.productos.filter(function (p) { return p.stock === false; }).length;
+    var promos = D.promos.filter(VA.promoVigente).length;
+    var zonas = D.zonas.reduce(function (s, g) { return s + g.zonas.length; }, 0);
+    content.innerHTML =
+      '<div class="hello"><div><h2>¡Hola, Virginia! <span class="hand">qué lindo verte</span></h2><p>Desde acá cambiás tus precios y promociones, cargás productos de Siluma y ves los pedidos que llegan por la página. Lo que guardás se ve en tu página al instante.</p></div>' +
+      '<a class="btn btn--primary" href="#promos">' + I("plus") + "Nueva promo</a></div>" +
+      '<div class="kpis">' +
+      kpi("cart", nuevos.length, "pedidos nuevos", D.pedidos.length + " en total", "pedidos") +
+      kpi("tag", promos, "promos en la página", D.local.aviso ? "Con aviso arriba" : "Sin aviso arriba", "promos") +
+      kpi("box", vis, "productos en la tienda", sinStock ? sinStock + " sin stock" : "Todos con stock", "tienda") +
+      kpi("price", zonas, "zonas de láser", "Descuento hasta " + D.descuentos[5] + "%", "precios") + "</div>" +
+      '<div class="cols2"><section class="panel"><div class="panel__head"><h3>Últimos pedidos de Siluma</h3><a href="#pedidos" class="link-arrow">Ver todos</a></div>' +
+      (D.pedidos.length ? '<ul class="mini">' + D.pedidos.slice(0, 4).map(function (p) {
+        return "<li><div><b>" + esc(p.cliente) + "</b><small>" + p.items.length + (p.items.length === 1 ? " producto · " : " productos · ") + cuando(p.fecha) + '</small></div><span class="pill pill--' + slug(p.estado) + '">' + esc(p.estado) + "</span><b>" + money(totalPedido(p)) + "</b></li>";
+      }).join("") + "</ul>" : '<div class="empty-sm">' + I("cart") + "<p>Todavía no llegaron pedidos.</p></div>") + "</section>" +
+      '<section class="panel panel--cta"><span class="panel__ico">' + I("cal") + "</span><h3>Tus turnos</h3><p>La agenda, las clientas, los recordatorios por WhatsApp y quién vino o faltó están en tu Agendame.</p>" +
+      '<a class="btn btn--light" href="' + AGENDA + '/login" target="_blank" rel="noopener">Abrir mi agenda</a></section></div>';
+  };
+  function kpi(ic, n, label, sub, href) { return '<a class="kpi" href="#' + href + '"><span class="kpi__ico">' + I(ic) + "</span><b>" + n + "</b><span>" + label + "</span><small>" + sub + "</small></a>"; }
+
+  /* ---------- Promociones ---------- */
+  R.promos = function () {
+    $("topActions").innerHTML = '<button class="btn btn--primary" id="newM">' + I("plus") + "Nueva promo</button>";
+    $("newM").addEventListener("click", function () { openPromo(); });
+    content.innerHTML =
+      '<form class="panel" id="avisoForm"><h3>Aviso de arriba de todo</h3><p class="muted">Una frase corta que se ve en una franja arriba de tu página. Dejala vacía para sacarla.</p>' +
+      '<div class="inline-form"><label class="field grow"><span class="sr">Aviso</span><input id="aviso" maxlength="110" value="' + esc(D.local.aviso) + '" placeholder="Ej.: Diciembre: piernas completas + cavado con 25% off"></label><button class="btn btn--primary" type="submit">Guardar aviso</button></div></form>' +
+      '<section class="panel"><div class="panel__head"><h3>Tus promos</h3><small class="muted">Se ven en la sección "Promos del mes". Al vencer se sacan solas.</small></div><div id="mlist"></div></section>';
+    $("avisoForm").addEventListener("submit", function (e) { e.preventDefault(); D.local.aviso = $("aviso").value.trim(); save(D.local.aviso ? "Aviso guardado. Ya se ve arriba de tu página." : "Aviso sacado de la página."); });
+    listPromos();
+  };
+  function listPromos() {
+    var el = $("mlist"); if (!el) return;
+    el.innerHTML = D.promos.length ? D.promos.map(function (p) {
+      var vig = VA.promoVigente(p), vencida = p.hasta && !vig && p.activa;
+      return '<article class="mrow' + (vig ? "" : " is-off") + '"><div class="mrow__tag">' + esc(p.etiqueta || "Promo") + '</div><div class="mrow__txt"><b>' + esc(p.titulo) + "</b><small>" + esc(p.texto) + "</small><small>" +
+        (vencida ? "Venció el " + VA.fechaCorta(p.hasta) : p.hasta ? "Hasta el " + VA.fechaCorta(p.hasta) : "Sin fecha de fin") + "</small></div>" +
+        '<label class="tgl tgl--sm"><input type="checkbox" data-act="' + p.id + '"' + (p.activa ? " checked" : "") + "><span></span><em>" + (vig ? "En la página" : vencida ? "Vencida" : "Oculta") + "</em></label>" +
+        '<button class="icon-btn" data-editm="' + p.id + '" aria-label="Editar ' + esc(p.titulo) + '">' + I("edit") + "</button></article>";
+    }).join("") : '<div class="empty-sm">' + I("tag") + "<p>No tenés promos cargadas. Tocá <b>Nueva promo</b>.</p></div>";
+  }
+  document.addEventListener("click", function (e) { var b = e.target.closest("[data-editm]"); if (b) openPromo(b.getAttribute("data-editm")); });
+  document.addEventListener("change", function (e) {
+    var id = e.target.getAttribute && e.target.getAttribute("data-act"); if (!id) return;
+    var p = D.promos.filter(function (x) { return x.id === id; })[0]; p.activa = e.target.checked;
+    save(p.activa ? "Promo activada" : "Promo oculta"); listPromos();
+  });
+  var mm = $("mModal"), mEdit = null;
+  $("mClose").innerHTML = I("x");
+  function openPromo(id) {
+    mEdit = id ? D.promos.filter(function (x) { return x.id === id; })[0] : null;
+    $("mTitle").textContent = mEdit ? "Editar promo" : "Nueva promo";
+    $("mTit").value = mEdit ? mEdit.titulo : ""; $("mTxt").value = mEdit ? mEdit.texto : "";
+    $("mTag").value = mEdit ? mEdit.etiqueta || "" : ""; $("mHasta").value = mEdit ? mEdit.hasta || "" : "";
+    $("mAct").checked = mEdit ? !!mEdit.activa : true; $("mDelete").hidden = !mEdit;
+    mm.showModal(); setTimeout(function () { $("mTit").focus(); }, 50);
+  }
+  ["mClose", "mCancel"].forEach(function (b) { $(b).addEventListener("click", function () { mm.close(); }); });
+  $("mForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var t = $("mTit").value.trim(); if (!t) { $("mTit").focus(); toast("Poné un título"); return; }
+    var p = mEdit || { id: "pr" + Date.now() };
+    Object.assign(p, { titulo: t, texto: $("mTxt").value.trim(), etiqueta: $("mTag").value.trim(), hasta: $("mHasta").value, activa: $("mAct").checked });
+    if (!mEdit) D.promos.unshift(p);
+    mm.close(); save(mEdit ? "Promo actualizada. Ya se ve en la página." : "Promo cargada. Ya se ve en la página."); if (view === "promos") listPromos(); else go("promos");
+  });
+  $("mDelete").addEventListener("click", function () {
+    if (!mEdit || !confirm("¿Eliminar la promo \"" + mEdit.titulo + "\"?")) return;
+    D.promos = D.promos.filter(function (x) { return x !== mEdit; }); mm.close(); save("Promo eliminada"); listPromos();
+  });
+
+  /* ---------- Precios ---------- */
+  R.precios = function () {
+    var g = D.zonas;
+    content.innerHTML =
+      '<div class="note">' + I("price") + "<p>Cambiá un precio y tocá <b>Guardar precios</b>: la calculadora de tu página usa estos valores al instante.</p></div>" +
+      '<form id="prForm"><section class="panel"><div class="panel__head"><h3>Depilación láser · precio por zona</h3><small class="muted">Precio de una sesión, sin descuento</small></div>' +
+      '<div class="zgrid">' + g.map(function (gr, gi) {
+        return '<div class="zcol"><h4>' + esc(gr.nombre) + "</h4>" + gr.zonas.map(function (z, zi) {
+          return '<div class="zrow"><input class="zname" data-g="' + gi + '" data-z="' + zi + '" value="' + esc(z.n) + '" aria-label="Nombre de la zona"><div class="money-in money-in--sm"><b>$</b><input type="number" inputmode="numeric" min="0" step="500" class="zprice" data-g="' + gi + '" data-z="' + zi + '" value="' + z.p + '" aria-label="Precio de ' + esc(z.n) + '"></div>' +
+            '<button type="button" class="icon-btn icon-btn--sm" data-delz="' + gi + "-" + zi + '" aria-label="Quitar ' + esc(z.n) + '">' + I("trash") + "</button></div>";
+        }).join("") + '<button type="button" class="add-row" data-addz="' + gi + '">' + I("plus") + "Agregar zona</button></div>";
+      }).join("") + "</div></section>" +
+      '<div class="cols2 cols2--eq"><section class="panel"><h3>Descuentos por combinar zonas</h3><p class="muted">En la misma sesión.</p><div class="drow">' +
+      [2, 3, 4, 5].map(function (n) { return '<label class="field"><span>' + (n === 5 ? "5 o más" : n + " zonas") + '</span><div class="money-in money-in--sm money-in--pct"><input type="number" min="0" max="90" class="dpct" data-n="' + n + '" value="' + D.descuentos[n] + '"><b>%</b></div></label>'; }).join("") +
+      '</div><label class="field"><span>Extra pagando en efectivo</span><div class="money-in money-in--sm money-in--pct"><input type="number" min="0" max="50" id="efectivo" value="' + D.efectivo + '"><b>%</b></div><small>Poné 0 para sacarlo de la página.</small></label></section>' +
+      '<section class="panel"><h3>Tratamientos de piel</h3><p class="muted">Vacío = se muestra "Consultar".</p>' +
+      D.tratamientos.map(function (t, i) { return '<label class="field"><span>' + esc(t.nombre) + '</span><div class="money-in money-in--sm"><b>$</b><input type="number" inputmode="numeric" min="0" step="500" class="tprice" data-i="' + i + '" value="' + (t.precio || "") + '" placeholder="Consultar"></div></label>'; }).join("") +
+      "</section></div>" +
+      '<div class="savebar"><span class="muted">Los cambios se ven en tu página apenas guardás.</span><button class="btn btn--primary" type="submit">Guardar precios</button></div></form>';
+    var f = $("prForm");
+    f.addEventListener("click", function (e) {
+      var a = e.target.closest("[data-addz]"), d = e.target.closest("[data-delz]");
+      if (a) { leer(); D.zonas[+a.getAttribute("data-addz")].zonas.push({ n: "Zona nueva", p: 15000 }); R.precios(); var ins = content.querySelectorAll('.zname[data-g="' + a.getAttribute("data-addz") + '"]'); ins[ins.length - 1].select(); }
+      if (d) { var k = d.getAttribute("data-delz").split("-"); leer(); D.zonas[+k[0]].zonas.splice(+k[1], 1); R.precios(); toast("Zona quitada. Tocá Guardar precios para confirmar."); }
+    });
+    f.addEventListener("submit", function (e) { e.preventDefault(); leer(); save("Precios guardados. Ya se ven en tu página."); });
+    function leer() {
+      f.querySelectorAll(".zname").forEach(function (i) { D.zonas[+i.dataset.g].zonas[+i.dataset.z].n = i.value.trim() || "Zona"; });
+      f.querySelectorAll(".zprice").forEach(function (i) { D.zonas[+i.dataset.g].zonas[+i.dataset.z].p = Math.max(0, Math.round(+i.value || 0)); });
+      f.querySelectorAll(".dpct").forEach(function (i) { D.descuentos[i.dataset.n] = Math.max(0, Math.min(90, Math.round(+i.value || 0))); });
+      D.efectivo = Math.max(0, Math.min(50, Math.round(+$("efectivo").value || 0)));
+      f.querySelectorAll(".tprice").forEach(function (i) { D.tratamientos[+i.dataset.i].precio = i.value ? Math.round(+i.value) : null; });
+    }
+  };
+
+  /* ---------- Tienda Siluma ---------- */
+  var pf = { q: "", cat: "todas" };
+  var catName = function (k) { var c = D.cats.filter(function (c) { return c.key === k; })[0]; return c ? c.nombre : k; };
+  function byId(id) { return D.productos.filter(function (p) { return p.id === id; })[0]; }
+  R.tienda = function () {
+    $("topActions").innerHTML = '<button class="btn btn--primary" id="newP">' + I("plus") + "Nuevo producto</button>";
+    $("newP").addEventListener("click", function () { openForm(); });
+    content.innerHTML = '<div class="filters"><label class="search"><span class="sr">Buscar</span><input type="search" id="pq" placeholder="Buscar producto" value="' + esc(pf.q) + '"></label>' +
+      '<label class="select"><span class="sr">Categoría</span><select id="pcat"><option value="todas">Todas las categorías</option>' +
+      D.cats.filter(function (c) { return c.key !== "todos"; }).map(function (c) { return '<option value="' + c.key + '"' + (pf.cat === c.key ? " selected" : "") + ">" + esc(c.nombre) + "</option>"; }).join("") + "</select></label></div>" +
+      '<div class="plist" id="plist"></div>';
+    $("pq").addEventListener("input", function () { pf.q = this.value; list(); });
+    $("pcat").addEventListener("change", function () { pf.cat = this.value; list(); });
+    list();
+    function list() {
+      var q = pf.q.trim().toLowerCase();
+      var arr = D.productos.filter(function (p) { return (pf.cat === "todas" || (p.cats || []).indexOf(pf.cat) > -1) && (!q || p.nombre.toLowerCase().indexOf(q) > -1); });
+      $("plist").innerHTML = arr.length ? arr.map(function (p) {
+        return '<article class="prow' + (p.visible === false ? " is-hidden" : "") + '"><img src="' + esc(p.img) + '" alt="" width="64" height="64" loading="lazy">' +
+          '<div class="prow__txt"><b>' + esc(p.nombre) + "</b><small>" + (p.cats || []).map(catName).join(", ") + (p.visible === false ? " · Oculto" : "") + "</small></div>" +
+          '<span class="prow__price">' + (p.precio ? money(p.precio) : "Consultar") + "</span>" +
+          '<label class="tgl tgl--sm" title="Stock"><input type="checkbox" data-stock="' + p.id + '"' + (p.stock !== false ? " checked" : "") + "><span></span><em>" + (p.stock !== false ? "Con stock" : "Sin stock") + "</em></label>" +
+          '<button class="icon-btn" data-edit="' + p.id + '" aria-label="Editar ' + esc(p.nombre) + '">' + I("edit") + "</button></article>";
+      }).join("") : '<div class="empty-sm">' + I("box") + "<p>No hay productos con ese filtro.</p></div>";
+    }
+    $("plist").addEventListener("click", function (e) { var b = e.target.closest("[data-edit]"); if (b) openForm(b.getAttribute("data-edit")); });
+    $("plist").addEventListener("change", function (e) {
+      var id = e.target.getAttribute("data-stock"); if (!id) return;
+      var p = byId(id); p.stock = e.target.checked; e.target.parentNode.querySelector("em").textContent = p.stock ? "Con stock" : "Sin stock";
+      save(p.stock ? "Marcado con stock" : "Marcado sin stock: en la página aparece \"Avisame\"");
+    });
+  };
+  var pm = $("pModal"), editing = null, imgData = null;
+  $("pClose").innerHTML = I("x"); $("dropIco").innerHTML = I("image");
+  function openForm(id) {
+    editing = id ? byId(id) : null; imgData = editing ? editing.img : null;
+    $("pTitle").textContent = editing ? "Editar producto" : "Nuevo producto";
+    $("pName").value = editing ? editing.nombre : ""; $("pTipo").value = editing ? editing.tipo || "" : "";
+    $("pPrice").value = editing && editing.precio ? editing.precio : ""; $("pDesc").value = editing ? editing.txt || "" : "";
+    var sel = editing ? editing.cats || [] : (pf.cat !== "todas" ? [pf.cat] : []);
+    $("pCats").innerHTML = D.cats.filter(function (c) { return c.key !== "todos"; }).map(function (c) {
+      return '<label class="chk"><input type="checkbox" value="' + c.key + '"' + (sel.indexOf(c.key) > -1 ? " checked" : "") + "><span>" + esc(c.nombre) + "</span></label>";
+    }).join("");
+    $("pStock").checked = editing ? editing.stock !== false : true; $("pVis").checked = editing ? editing.visible !== false : true;
+    $("pDelete").hidden = !editing; showImg(imgData); pm.showModal(); setTimeout(function () { $("pName").focus(); }, 50);
+  }
+  function showImg(src) { $("pPreview").hidden = !src; $("dropEmpty").hidden = !!src; if (src) $("pPreview").src = src; }
+  ["pClose", "pCancel"].forEach(function (b) { $(b).addEventListener("click", function () { pm.close(); }); });
+  $("pPick").addEventListener("click", function () { $("pFile").click(); });
+  $("drop").addEventListener("click", function () { $("pFile").click(); });
+  $("drop").addEventListener("dragover", function (e) { e.preventDefault(); this.classList.add("is-over"); });
+  $("drop").addEventListener("dragleave", function () { this.classList.remove("is-over"); });
+  $("drop").addEventListener("drop", function (e) { e.preventDefault(); this.classList.remove("is-over"); if (e.dataTransfer.files[0]) readImg(e.dataTransfer.files[0]); });
+  $("pFile").addEventListener("change", function () { if (this.files[0]) readImg(this.files[0]); this.value = ""; });
+  function readImg(file) {
+    if (!/^image\//.test(file.type)) { toast("Elegí un archivo de imagen"); return; }
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var s = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+        c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        imgData = c.toDataURL("image/jpeg", 0.8); showImg(imgData);
+      };
+      im.src = fr.result;
+    };
+    fr.readAsDataURL(file);
+  }
+  $("pForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = $("pName").value.trim(), price = Math.round(+$("pPrice").value);
+    var cats = Array.prototype.map.call($("pCats").querySelectorAll("input:checked"), function (i) { return i.value; });
+    if (!name) { $("pName").focus(); toast("Poné el nombre del producto"); return; }
+    if (!imgData) { toast("Subí una foto del producto"); return; }
+    if (!cats.length) { toast("Elegí al menos una categoría"); return; }
+    var p = editing || { id: "p" + Date.now() };
+    Object.assign(p, { nombre: name, tipo: $("pTipo").value.trim(), precio: price > 0 ? price : null, txt: $("pDesc").value.trim(), img: imgData, cats: cats, stock: $("pStock").checked, visible: $("pVis").checked });
+    if (!editing) D.productos.unshift(p);
+    pm.close(); save(editing ? "Producto actualizado. Ya se ve en la tienda." : "Producto cargado. Ya se ve en la tienda.");
+    if (view === "tienda") R.tienda(); else go("tienda");
+  });
+  $("pDelete").addEventListener("click", function () {
+    if (!editing || !confirm("¿Eliminar \"" + editing.nombre + "\"? No se puede deshacer.")) return;
+    D.productos = D.productos.filter(function (p) { return p !== editing; }); pm.close(); save("Producto eliminado"); R.tienda();
+  });
+
+  /* ---------- Pedidos ---------- */
+  var ESTADOS = ["Nuevo", "Preparando", "Listo para retirar", "Entregado"];
+  R.pedidos = function () {
+    if (!D.pedidos.length) {
+      content.innerHTML = '<div class="panel empty-big">' + I("cart") + '<h3>Todavía no hay pedidos</h3><p>Cuando una clienta arma su pedido en la tienda y toca <b>Enviar pedido por WhatsApp</b>, te llega el mensaje y además queda anotado acá.</p><a class="btn btn--primary" href="index.html#tienda" target="_blank" rel="noopener">Probar un pedido</a></div>';
+      return;
+    }
+    content.innerHTML = '<div class="note">' + I("cart") + "<p>Cada pedido de la tienda te llega por WhatsApp y además queda acá. Cambiá el estado a medida que lo preparás.</p></div>" +
+      '<div class="orders">' + D.pedidos.map(function (p, i) {
+        var tel = telWa(p.tel), aviso = "¡Hola " + p.cliente.split(" ")[0] + "! Tu pedido de Siluma ya está listo para retirar en " + D.local.direccion + ". ¡Te espero!";
+        return '<article class="order panel"><div class="order__head"><div><b>' + esc(p.cliente) + "</b><small>Pedido " + esc(p.id) + " · " + cuando(p.fecha) + "</small></div>" +
+          '<label class="select"><span class="sr">Estado</span><select data-est="' + i + '">' + ESTADOS.map(function (e) { return "<option" + (e === p.estado ? " selected" : "") + ">" + e + "</option>"; }).join("") + "</select></label></div>" +
+          '<ul class="order__items">' + p.items.map(function (it) { return "<li><span>" + it.qty + " × " + esc(it.nombre) + "</span><span>" + (it.precio ? money(it.precio * it.qty) : "Consultar") + "</span></li>"; }).join("") + "</ul>" +
+          '<div class="order__foot"><span class="pill">' + I("store") + "Retira en el gabinete</span>" +
+          (tel ? '<a class="btn btn--sm btn--soft" target="_blank" rel="noopener" href="https://wa.me/' + tel + "?text=" + encodeURIComponent(aviso) + '">' + WAI + "Avisar que está listo</a>" : "") +
+          "<b>" + money(totalPedido(p)) + "</b></div></article>";
+      }).join("") + "</div>";
+    content.querySelector(".orders").addEventListener("change", function (e) { var i = e.target.getAttribute("data-est"); if (i == null) return; D.pedidos[+i].estado = e.target.value; save("Estado actualizado"); drawNav(); });
+  };
+
+  /* ---------- Turnos (Agendame) ---------- */
+  R.turnos = function () {
+    content.innerHTML = '<div class="cols2 cols2--eq">' +
+      '<section class="panel panel--cta"><span class="panel__ico">' + I("cal") + "</span><h3>Tu agenda está en Agendame</h3><p>Ahí ves los turnos del día, tus clientas con su historial, los recordatorios para mandar por WhatsApp y quién vino o faltó. Cada botón \"Reservar\" de tu página abre tu Agendame con el tratamiento ya elegido.</p>" +
+      '<a class="btn btn--light" href="' + AGENDA + '/login" target="_blank" rel="noopener">Abrir mi agenda</a></section>' +
+      '<section class="panel"><h3>Links para compartir</h3><p class="muted">Ponelos en tu Instagram, en el estado de WhatsApp o en tu Perfil de Google.</p>' +
+      linkRow("Tu página", location.href.replace(/admin\.html.*$/, "")) + linkRow("Sacar turno online", AGENDA) +
+      '<p class="muted small">Horarios y tratamientos de la agenda se cambian dentro de Agendame (Ajustes).</p></section></div>';
+    content.addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (b) copiar(b.getAttribute("data-copy")); });
+  };
+  function linkRow(label, url) { return '<div class="linkrow"><div><b>' + label + "</b><small>" + esc(url.replace(/^https?:\/\//, "")) + '</small></div><button class="btn btn--sm btn--ghost" type="button" data-copy="' + esc(url) + '">' + I("copy") + "Copiar</button></div>"; }
+  function copiar(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Link copiado"); }, function () { prompt("Copiá el link:", t); }); }
+
+  /* ---------- Pedir reseñas ---------- */
+  var PLANTILLA = "¡Hola {nombre}! Gracias por venir al centro 💕\n¿Me ayudás con una reseña en Google? Son 30 segundos y me ayuda muchísimo a que otras chicas me encuentren:\n{link}";
+  R.resenas = function () {
+    var link = D.local.linkResena;
+    content.innerHTML = '<div class="cols2 cols2--ask">' +
+      '<section class="panel"><h3>Mandar por WhatsApp</h3><p class="muted">Escribí el nombre y el celular de tu clienta. Se abre WhatsApp con el mensaje listo para enviar.</p>' +
+      '<form id="askForm"><div class="row2"><label class="field"><span>Nombre</span><input id="aName" placeholder="Ej.: Laura" required></label>' +
+      '<label class="field"><span>Celular</span><input id="aPhone" type="tel" inputmode="tel" placeholder="Ej.: 2920 112233" required></label></div>' +
+      '<label class="field"><span>Mensaje</span><textarea id="aMsg" rows="5"></textarea><small>Podés cambiarlo. {nombre} y {link} se completan solos.</small></label>' +
+      '<div class="wa-box"><small>Así lo va a ver tu clienta</small><div class="bubble" id="aPrev"></div></div>' +
+      '<button class="btn btn--primary btn--block" type="submit">' + WAI + "Enviar por WhatsApp</button></form></section>" +
+      '<section class="panel qr-card"><h3>QR para el gabinete</h3><p class="muted">Imprimilo y ponelo en la recepción: tu clienta lo escanea y deja su reseña.</p>' +
+      '<div class="qr-print" id="qrPrint"><img src="img/mark-va.png" alt="" width="64" height="50"><p class="hand">¿Te gustó tu sesión?</p><div id="qr"></div><small>Escaneá y dejame tu reseña en Google</small></div>' +
+      '<div class="qr-actions"><button class="btn btn--ghost btn--sm" type="button" id="copyLink">' + I("copy") + 'Copiar link</button><button class="btn btn--ghost btn--sm" type="button" id="printQr">Imprimir</button></div></section></div>' +
+      '<section class="panel"><div class="panel__head"><h3>A quién le pediste reseña</h3><small class="muted">' + D.solicitudes.length + " en total</small></div><div id=\"hist\"></div></section>";
+    $("aMsg").value = PLANTILLA;
+    function msg() { return $("aMsg").value.replace(/\{nombre\}/g, $("aName").value.trim() || "Laura").replace(/\{link\}/g, link); }
+    function prev() { $("aPrev").textContent = msg(); }
+    ["aName", "aMsg"].forEach(function (id) { $(id).addEventListener("input", prev); }); prev();
+    $("askForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var tel = $("aPhone").value.replace(/\D/g, "");
+      if (tel.length < 10) { $("aPhone").focus(); toast("Revisá el celular: con característica, sin 0 ni 15"); return; }
+      window.open("https://wa.me/" + telWa(tel) + "?text=" + encodeURIComponent(msg()), "_blank", "noopener");
+      D.solicitudes.unshift({ nombre: $("aName").value.trim(), tel: $("aPhone").value.trim(), fecha: new Date().toISOString() });
+      save("Listo. Se abrió WhatsApp con el mensaje"); $("aName").value = ""; $("aPhone").value = ""; prev(); hist();
+    });
+    try { new QRCode($("qr"), { text: link, width: 168, height: 168, colorDark: "#5E3540", colorLight: "#FFFFFF", correctLevel: QRCode.CorrectLevel.M }); }
+    catch (e) { $("qr").innerHTML = '<p class="muted">No se pudo generar el QR sin internet.</p>'; }
+    $("copyLink").addEventListener("click", function () { copiar(link); });
+    $("printQr").addEventListener("click", function () { document.body.classList.add("printing-qr"); window.print(); setTimeout(function () { document.body.classList.remove("printing-qr"); }, 500); });
+    function hist() {
+      $("hist").innerHTML = D.solicitudes.length ? '<ul class="mini">' + D.solicitudes.slice(0, 8).map(function (s) {
+        return "<li><div><b>" + esc(s.nombre) + "</b><small>" + esc(s.tel) + "</small></div><small>" + cuando(s.fecha) + '</small><span class="pill pill--ok">' + I("check") + "Enviado</span></li>";
+      }).join("") + "</ul>" : '<div class="empty-sm">' + I("send") + "<p>Acá vas a ver a quién le pediste reseña.</p></div>";
+    }
+    hist();
+  };
+
+  /* ---------- Datos y horarios ---------- */
+  R.datos = function () {
+    var L = D.local;
+    var f = function (k, label, help, type) { return '<label class="field"><span>' + label + '</span><input data-k="' + k + '" type="' + (type || "text") + '" value="' + esc(L[k]) + '">' + (help ? "<small>" + help + "</small>" : "") + "</label>"; };
+    content.innerHTML = '<form id="dForm"><section class="panel form-grid"><h3>Datos que se ven en tu página</h3>' +
+      '<div class="row2">' + f("waVisible", "WhatsApp (como se muestra)", "") + f("wa", "WhatsApp (para los botones)", "Con 549 adelante, sin espacios. Ej.: 5492920523672") + "</div>" +
+      '<div class="row2">' + f("direccion", "Dirección", "") + f("instagram", "Instagram", "Sin la @") + "</div>" +
+      f("linkResena", "Link para dejar reseña en Google", "Lo sacás de tu Perfil de Google → Pedir reseñas → Compartir.", "url") + "</section>" +
+      '<section class="panel form-grid"><h3>Horarios de atención</h3><p class="muted">Se ven en la sección de turnos y en contacto. Los horarios para sacar turno se cambian en Agendame.</p>' +
+      '<div id="hrows">' + D.horarios.map(function (h, i) {
+        return '<div class="hrow"><input class="hd" data-i="' + i + '" value="' + esc(h.dias) + '" aria-label="Días"><input class="hh" data-i="' + i + '" value="' + esc(h.horas) + '" aria-label="Horario"></div>';
+      }).join("") + "</div>" +
+      '<label class="field"><span>Nota debajo de los horarios</span><input id="nota" value="' + esc(D.notaHorario) + '"></label></section>' +
+      '<div class="savebar"><span class="muted">Los cambios se ven en tu página apenas guardás.</span><button class="btn btn--primary" type="submit">Guardar cambios</button></div></form>' +
+      '<section class="panel danger"><h3>Volver a la demo original</h3><p class="muted">Borra los productos, precios, promos y pedidos que cambiaste en este navegador.</p><button class="btn btn--ghost" type="button" id="resetAll">Restablecer demo</button></section>';
+    $("dForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      this.querySelectorAll("[data-k]").forEach(function (i) { L[i.getAttribute("data-k")] = i.value.trim(); });
+      L.wa = L.wa.replace(/\D/g, ""); L.instagram = L.instagram.replace(/^@/, "");
+      this.querySelectorAll(".hd").forEach(function (i) { D.horarios[+i.dataset.i].dias = i.value.trim(); });
+      this.querySelectorAll(".hh").forEach(function (i) { D.horarios[+i.dataset.i].horas = i.value.trim(); });
+      D.notaHorario = $("nota").value.trim();
+      save("Datos guardados. Ya se ven en tu página.");
+    });
+    $("resetAll").addEventListener("click", function () { if (confirm("¿Restablecer la demo? Se pierden los cambios hechos en este navegador.")) { VA.reset(); D = VA.load(); toast("Demo restablecida"); go("inicio"); } });
+  };
+
+  var logged = false;
+  try { logged = !!sessionStorage.getItem("va_in"); } catch (x) {}
+  if (logged) enter();
+})();

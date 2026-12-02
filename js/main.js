@@ -5,39 +5,21 @@
 (function () {
   "use strict";
 
-  var WA = "5492920523672";
-  var MAP = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("Dr. Baraja 227, Viedma, Río Negro");
+  var D = VA.load(), esc = VA.esc;
+  var WA = D.local.wa;
+  var MAP = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(D.local.direccion + ", " + D.local.ciudad);
+  function pct(n) { return n < 2 ? 0 : +(D.descuentos[Math.min(n, 5)] || 0); }
+  function trat(k) { var t = D.tratamientos.filter(function (x) { return x.key === k; })[0]; return t && t.precio ? VA.pesos(t.precio) : "Consultar"; }
 
   // Turnos online con Agendame. "id" = id del tratamiento en Agendame (abre la reserva con ese tratamiento elegido).
   var AGENDA = "https://virginiaadami.agendameturnos.com";
   var TURNOS = [
     { key: "laser1", nombre: "Depilación láser · 1 zona", dur: "20 min", precio: "Según la zona", id: "7dcd23af-6450-4fcc-a59d-b4634c90875e" },
-    { key: "laser2", nombre: "Depilación láser · 2 o 3 zonas", dur: "40 min", precio: "10% a 20% off", id: "e9398642-2b83-4a4d-be1c-51c7881666a3" },
-    { key: "laser4", nombre: "Depilación láser · 4 zonas o más", dur: "60 min", precio: "30% a 35% off", id: "6cdaa356-5e7d-4661-9589-63157a81c116" },
-    { key: "cristal", nombre: "Cristal Skin", dur: "60 min", precio: "$45.000", id: "71e8add8-8dd7-4659-b210-ba2aac3f802d" },
-    { key: "skincare", nombre: "Asesoramiento skin care", dur: "45 min", precio: "Consultar", id: "69fe0e82-e080-4222-862f-33787a9f1eec" },
-    { key: "consulta", nombre: "Consulta y evaluación", dur: "20 min", precio: "Consultar", id: "bad37119-fc1b-451e-a35c-fce1574a8703" }
-  ];
-
-  var GRUPOS = [
-    { nombre: "Rostro", zonas: [["Rostro completo", 24000], ["Bozo y mentón", 19000]] },
-    { nombre: "Tronco", zonas: [["Axilas", 19000], ["Abdomen", 26000], ["Hombros", 18000], ["Espalda", 34000], ["Media espalda", 24000], ["Pecho", 28000]] },
-    { nombre: "Extremidades superiores", zonas: [["Brazo completo", 27000], ["Medio brazo", 18000]] },
-    { nombre: "Pelvis", zonas: [["Cavado completo", 28000], ["Cavado simple", 24000], ["Glúteos", 20000]] },
-    { nombre: "Extremidades inferiores", zonas: [["Media pierna alta", 32000], ["Media pierna baja", 28000], ["Piernas completas", 46000]] },
-    { nombre: "Otras", zonas: [["Zonas pequeñas", 15000]] }
-  ];
-  var DESC = { 2: 10, 3: 20, 4: 30 }; // 5 o más: 35
-
-  // Horarios: 0 domingo ... 6 sábado. [apertura, cierre] en horas.
-  var HORARIOS = {
-    1: [12, 20], 2: [9, 17], 3: [12, 20], 4: [9, 17], 5: [9, 17], 6: [9, 14]
-  };
-  var HOR_TXT = [
-    ["Lunes y miércoles", "12:00 a 20:00 h", [1, 3]],
-    ["Martes, jueves y viernes", "9:00 a 17:00 h", [2, 4, 5]],
-    ["Sábados", "9:00 a 14:00 h", [6]],
-    ["Domingos", "Cerrado", [0]]
+    { key: "laser2", nombre: "Depilación láser · 2 o 3 zonas", dur: "40 min", precio: pct(2) + "% a " + pct(3) + "% off", id: "e9398642-2b83-4a4d-be1c-51c7881666a3" },
+    { key: "laser4", nombre: "Depilación láser · 4 zonas o más", dur: "60 min", precio: pct(4) + "% a " + pct(5) + "% off", id: "6cdaa356-5e7d-4661-9589-63157a81c116" },
+    { key: "cristal", nombre: "Cristal Skin", dur: "60 min", precio: trat("cristal"), id: "71e8add8-8dd7-4659-b210-ba2aac3f802d" },
+    { key: "skincare", nombre: "Asesoramiento skin care", dur: "45 min", precio: trat("skincare"), id: "69fe0e82-e080-4222-862f-33787a9f1eec" },
+    { key: "consulta", nombre: "Consulta y evaluación", dur: "20 min", precio: trat("consulta"), id: "bad37119-fc1b-451e-a35c-fce1574a8703" }
   ];
 
   var RESENAS = [
@@ -52,7 +34,7 @@
     ["¿Cada cuánto tengo que ir?", "Al principio las sesiones se espacian unas semanas, y después cada vez más, a medida que el vello va saliendo menos."],
     ["¿Qué tengo que hacer antes de la sesión?", "Venir con la zona rasurada con maquinita (no con cera ni pinza), sin cremas ni perfumes, y evitar el sol fuerte los días previos."],
     ["¿Se puede hacer en verano?", "Sí, con algunos cuidados: protector solar todos los días y evitar exponer la zona al sol justo antes y después de la sesión."],
-    ["¿Cómo funcionan los descuentos?", "Si combinás zonas en la misma sesión tenés 10% con 2 zonas, 20% con 3, 30% con 4 y 35% con 5 o más. Pagando en efectivo sumás un 10% más."]
+    ["¿Cómo funcionan los descuentos?", "Si combinás zonas en la misma sesión tenés " + pct(2) + "% con 2 zonas, " + pct(3) + "% con 3, " + pct(4) + "% con 4 y " + pct(5) + "% con 5 o más." + (D.efectivo ? " Pagando en efectivo sumás un " + D.efectivo + "% más." : "")]
   ];
 
   var ICONS = {
@@ -84,27 +66,25 @@
   /* ---------- Horarios ---------- */
   var hoy = new Date().getDay();
   ["#hoursList", "#hoursList2"].forEach(function (sel) {
-    $(sel).innerHTML = HOR_TXT.map(function (h) {
-      return '<li' + (h[2].indexOf(hoy) > -1 ? ' class="today"' : "") + "><b>" + h[0] + "</b><span>" + h[1] + "</span></li>";
+    $(sel).innerHTML = D.horarios.map(function (h) {
+      return '<li' + ((h.d || []).indexOf(hoy) > -1 ? ' class="today"' : "") + "><b>" + esc(h.dias) + "</b><span>" + esc(h.horas) + "</span></li>";
     }).join("");
   });
 
   /* ---------- Calculadora de precios ---------- */
   var elegidas = [];
-  $("#zones").innerHTML = GRUPOS.map(function (g) {
-    return '<div class="zgroup"><h3>' + g.nombre + "</h3>" + g.zonas.map(function (z) {
-      return '<label class="zone"><input type="checkbox" value="' + z[0] + '" data-p="' + z[1] + '"><span class="zone__box"></span><span class="zone__name">' + z[0] + '</span><span class="zone__price">' + money(z[1]) + "</span></label>";
+  $("#zones").innerHTML = D.zonas.filter(function (g) { return g.zonas.length; }).map(function (g) {
+    return '<div class="zgroup"><h3>' + esc(g.nombre) + "</h3>" + g.zonas.map(function (z) {
+      return '<label class="zone"><input type="checkbox" value="' + esc(z.n) + '" data-p="' + z.p + '"><span class="zone__box"></span><span class="zone__name">' + esc(z.n) + '</span><span class="zone__price">' + money(z.p) + "</span></label>";
     }).join("") + "</div>";
   }).join("");
-
-  function pct(n) { return n >= 5 ? 35 : (DESC[n] || 0); }
 
   function calc() {
     elegidas = $$("#zones input:checked").map(function (i) { return { nombre: i.value, precio: +i.dataset.p }; });
     var n = elegidas.length;
     var sub = elegidas.reduce(function (a, z) { return a + z.precio; }, 0);
     var p = pct(n), d = sub * p / 100;
-    var cash = $("#cash").checked, c = cash ? (sub - d) * 0.10 : 0;
+    var cash = $("#cash").checked, c = cash ? (sub - d) * D.efectivo / 100 : 0;
     var total = sub - d - c;
     $("#calcList").innerHTML = n ? elegidas.map(function (z) { return "<li>" + z.nombre + "</li>"; }).join("") : '<li class="empty">Todavía no elegiste zonas.</li>';
     $("#cSub").textContent = money(sub);
@@ -117,7 +97,7 @@
     var hint = "";
     if (n === 0) hint = "Elegí 2 zonas o más y tenés descuento.";
     else if (n < 5) hint = "Sumando 1 zona más llegás al " + pct(n + 1) + "% de descuento.";
-    else hint = "¡Tenés el descuento máximo del 35%!";
+    else hint = "¡Tenés el descuento máximo del " + pct(5) + "%!";
     if (n && sub - d - c < sub) hint = (d + c > 0 ? "Ahorrás " + money(d + c) + ". " : "") + hint;
     $("#cHint").textContent = hint;
     $("#toBook").disabled = !n;
@@ -153,51 +133,45 @@
     return "<details" + (i === 0 ? " open" : "") + "><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>";
   }).join("");
 
-  /* ---------- Tienda Siluma ----------
-     Productos y precios del catálogo de WhatsApp de Virginia (diciembre 2026).
-     Fotos en img/siluma/<id>.jpg. "precio": número en pesos, o null para "Consultar precio". */
-  var CATS = [
-    { key: "todos", nombre: "Todos", desc: "Los productos Siluma que tengo en el centro. Tocá una categoría para ver solo lo que buscás." },
-    { key: "limpieza", nombre: "Limpieza", desc: "El primer paso de toda rutina: limpiar y desmaquillar sin agredir la piel." },
-    { key: "lociones", nombre: "Lociones", desc: "Brumas Be Happy para rostro y cuerpo: calman, reparan y protegen." },
-    { key: "serums", nombre: "Serums", desc: "Activos concentrados para tratar lo que tu piel necesita." },
-    { key: "renovadores", nombre: "Renovadores", desc: "Renuevan la piel, mejoran la textura y le devuelven la luminosidad." },
-    { key: "cremas", nombre: "Cremas", desc: "Hidratación, reparación y firmeza para todos los días." },
-    { key: "ojos", nombre: "Contorno de ojos", desc: "Para bolsas, ojeras y líneas de expresión." },
-    { key: "especiales", nombre: "Fórmulas especiales", desc: "Para manchas, rojeces y piel grasa con tendencia acneica." },
-    { key: "solar", nombre: "Protección solar", desc: "FPS 50+ para todos los días, también en invierno y durante los tratamientos." },
-    { key: "cuerpo", nombre: "Cuerpo y labios", desc: "Cuidado para el cuerpo y los labios." }
-  ];
-  var PRODUCTOS = [
-    { id: "agua-micelar", nombre: "Agua micelar", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 26000, txt: "Limpia y desmaquilla en un solo paso, con aceite de almendras. Apta para todo tipo de piel, incluso sensible." },
-    { id: "leche-limpieza", nombre: "Leche de limpieza", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 26800, txt: "Emulsión cremosa que retira impurezas sin frotar ni resecar. Para piel normal, seca o sensibilizada." },
-    { id: "gel-limpieza", nombre: "Gel de limpieza", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 28700, txt: "Limpieza fresca y profunda con hamamelis, que respeta el pH. Ideal para piel mixta, grasa o sensible." },
-    { id: "locion-antioxidante", nombre: "Loción antioxidante Be Happy", tipo: "Bruma · Rostro y cuerpo", cats: ["lociones"], precio: 37500, txt: "Con niacinamida y granada: revitaliza y protege la piel del estrés ambiental y la polución." },
-    { id: "locion-reparadora", nombre: "Loción reparadora Be Happy", tipo: "Bruma · Rostro y cuerpo", cats: ["lociones"], precio: 40100, txt: "Con centella asiática y pantenol: descongestiona, calma las rojeces y repara." },
-    { id: "soothing-serum", nombre: "Soothing Bio Serum", tipo: "Serum descongestivo · Rostro", cats: ["serums"], precio: 44100, txt: "Protege, restaura e hidrata. Equilibra la microbiota y fortalece las defensas de la piel sensible." },
-    { id: "serum-antioxidante", nombre: "Serum antioxidante", tipo: "Serum · Rostro", cats: ["serums"], precio: 52400, txt: "Potente efecto antioxidante que ayuda a prevenir y corregir los signos del fotoenvejecimiento." },
-    { id: "serum-pha", nombre: "Serum renovador PHA", tipo: "Gluconolactona 10% · Rostro", cats: ["serums", "renovadores"], precio: 45300, txt: "Mejora la textura y da luminosidad. Previene el fotoenvejecimiento e hidrata en profundidad." },
-    { id: "serum-mandelico", nombre: "Serum renovador iluminador mandélico", tipo: "Ácido mandélico 10% · Rostro", cats: ["serums", "renovadores"], precio: 46200, txt: "Renueva la piel para reducir líneas finas, manchas y poros dilatados. Bien tolerado." },
-    { id: "serum-duo", nombre: "Serum dúo renovador", tipo: "Rostro y cuerpo", cats: ["renovadores"], precio: 44100, txt: "Con alfa y beta hidroxiácidos: renueva, purifica e hidrata. Reduce imperfecciones en piel seborreica." },
-    { id: "crema-reparadora", nombre: "Crema reparadora sedificada", tipo: "Crema-gel · Línea Sensitive", cats: ["cremas"], precio: 48000, txt: "Fresca y ultra liviana: calma, repara y atenúa el enrojecimiento. Ideal después del sol o de tratamientos." },
-    { id: "crema-ultra", nombre: "Crema ultra hidratante", tipo: "Hidratante energizante · Rostro", cats: ["cremas"], precio: 50300, txt: "Hidratación duradera que aumenta las reservas de agua de la piel. Hipoalergénica, libre de parabenos." },
-    { id: "crema-reafirmante", nombre: "Crema reafirmante avanzada", tipo: "Reafirmante · Rostro", cats: ["cremas"], precio: 55700, txt: "Reafirma y atenúa arrugas, reorganiza el colágeno e hidrata en profundidad. Hipoalergénica." },
-    { id: "ojos-ultra-360", nombre: "Contorno de ojos Ultra 360", tipo: "Contorno de ojos", cats: ["ojos"], precio: 45700, txt: "Péptido de efecto lifting, árnica y castaño de Indias: descongestiona bolsas y atenúa ojeras." },
-    { id: "ojos-well-age", nombre: "Contorno de ojos Well Age", tipo: "Reafirmante · Contorno de ojos", cats: ["ojos"], precio: 46100, txt: "Para piel madura: efecto tensor sobre líneas de expresión, más elasticidad y una mirada revitalizada." },
-    { id: "acne-balance", nombre: "Acne Balance", tipo: "Crema gel seborreguladora", cats: ["especiales"], precio: 51800, txt: "Regula el sebo y reduce imperfecciones en piel grasa para prevenir nuevos brotes." },
-    { id: "lumiskin", nombre: "Lumiskin", tipo: "Emulsión despigmentante · Rostro", cats: ["especiales"], precio: 53000, txt: "Aclara y previene las manchas poco a poco, para un tono más parejo y luminoso." },
-    { id: "redness-control", nombre: "Redness Control", tipo: "Emulsión para rojeces · Rostro", cats: ["especiales"], precio: 57300, txt: "Atenúa el enrojecimiento, hidrata, suaviza y ayuda a restaurar la barrera protectora." },
-    { id: "fps-color", nombre: "Protector solar FPS 50+ Color", tipo: "Con color · Rostro", cats: ["solar"], precio: 49600, txt: "Protege del sol y unifica el tono, adaptándose a cualquier fototipo. Emulsión liviana." },
-    { id: "fps-luz-azul", nombre: "Protector solar FPS 50+ Luz Azul", tipo: "UVB/UVA · Rostro", cats: ["solar"], precio: 50300, txt: "Protege de los rayos UV y de la luz azul de las pantallas. Hipoalergénico." },
-    { id: "fps-spray", nombre: "Protector solar FPS 50+ Spray", tipo: "Spray resistente al agua · Rostro", cats: ["solar"], precio: 50700, txt: "Emulsión fluida en spray, práctica para reaplicar. Protege de los rayos UV y la luz azul." },
-    { id: "crema-corporal", nombre: "Crema hidratante corporal", tipo: "Hidratante y emoliente · Cuerpo", cats: ["cuerpo", "cremas"], precio: 44100, txt: "Hidratación duradera y extrema suavidad para la piel del cuerpo. Sin parabenos ni fragancia." },
-    { id: "cera-labial", nombre: "Cera labial reparadora", tipo: "Labios", cats: ["cuerpo"], precio: 23200, txt: "Ceras y mantecas vegetales que reparan, suavizan e hidratan los labios en forma duradera." }
-  ];
-  function prodImg(p) {
-    return '<img src="img/siluma/' + p.id + '.jpg" alt="' + p.nombre + ' de Siluma" loading="lazy" width="640" height="800">';
+  /* ---------- Datos del gabinete, precios de piel y promociones (se cambian desde el panel) ---------- */
+  $$("[data-d]").forEach(function (el) { el.textContent = pct(+el.dataset.d) + "%"; });
+  $$("[data-precio]").forEach(function (el) { el.textContent = trat(el.dataset.precio); });
+  $$("[data-v]").forEach(function (el) {
+    var k = el.dataset.v, L = D.local;
+    if (k === "direccion") el.textContent = L.direccion;
+    if (k === "wa") el.textContent = L.waVisible;
+    if (k === "ig") { el.textContent = "@" + L.instagram.replace(/^@/, ""); el.href = "https://www.instagram.com/" + L.instagram.replace(/^@/, "") + "/"; }
+    if (k === "maxdesc") el.textContent = pct(5) + "%";
+    if (k === "efectivo") el.textContent = D.efectivo + "%";
+    if (k === "nota") el.textContent = D.notaHorario;
+  });
+  if (!D.efectivo) { $("#cash").closest(".cash").hidden = true; }
+
+  var aviso = (D.local.aviso || "").trim();
+  if (aviso) {
+    var bar = document.createElement("a");
+    bar.className = "promo-bar"; bar.href = "#promos"; bar.textContent = aviso;
+    var hd = document.querySelector(".header"); hd.parentNode.insertBefore(bar, hd);
   }
-  var pesos = function (n) { return "$" + n.toLocaleString("es-AR"); };
-  var prod = function (id) { return PRODUCTOS.filter(function (p) { return p.id === id; })[0]; };
+  var promos = D.promos.filter(VA.promoVigente);
+  $("#promos").hidden = !promos.length;
+  $("#promoList").innerHTML = promos.map(function (p) {
+    var msg = "Hola Virginia, quiero aprovechar la promo: " + p.titulo + ".";
+    return '<article class="promo">' + (p.etiqueta ? '<span class="promo__tag">' + esc(p.etiqueta) + "</span>" : "") +
+      "<h3>" + esc(p.titulo) + "</h3><p>" + esc(p.texto) + "</p>" +
+      '<div class="promo__foot">' + (p.hasta ? "<small>Hasta el " + VA.fechaCorta(p.hasta) + "</small>" : "<small>Por tiempo limitado</small>") +
+      '<a class="link-arrow" target="_blank" rel="noopener" href="' + waLink(msg) + '">La quiero</a></div></article>';
+  }).join("");
+  if (!promos.length) $$('a[href="#promos"]').forEach(function (a) { a.hidden = true; });
+
+  /* ---------- Tienda Siluma (productos, fotos y precios: panel → Tienda Siluma) ---------- */
+  var CATS = D.cats;
+  var PRODUCTOS = D.productos.filter(function (p) { return p.visible !== false; });
+  function prodImg(p) {
+    return '<img src="' + esc(p.img) + '" alt="' + esc(p.nombre) + ' de Siluma" loading="lazy" width="640" height="800">';
+  }
+  var pesos = VA.pesos;
+  var prod = function (id) { return PRODUCTOS.filter(function (p) { return p.id === id && p.stock !== false; })[0]; };
   var cartData = {};
   try { cartData = JSON.parse(localStorage.getItem("va-pedido") || "{}"); } catch (e) { cartData = {}; }
   var catActual = "todos";
@@ -206,38 +180,48 @@
     return '<span class="qty"><button type="button" data-dec="' + id + '" aria-label="Quitar uno">−</button><span>' + cartData[id] +
       '</span><button type="button" data-add="' + id + '" aria-label="Sumar uno">+</button></span>';
   }
+  function enCat(p, k) { return k === "todos" || (p.cats || []).indexOf(k) > -1; }
   function renderFilter() {
     $("#shopFilter").innerHTML = CATS.map(function (c) {
-      var n = c.key === "todos" ? PRODUCTOS.length : PRODUCTOS.filter(function (p) { return p.cats.indexOf(c.key) > -1; }).length;
-      return '<button type="button" class="chip' + (c.key === catActual ? " is-on" : "") + '" data-c="' + c.key + '" aria-pressed="' + (c.key === catActual) + '">' + c.nombre + " <small>" + n + "</small></button>";
+      var n = PRODUCTOS.filter(function (p) { return enCat(p, c.key); }).length;
+      if (!n && c.key !== "todos") return "";
+      return '<button type="button" class="chip' + (c.key === catActual ? " is-on" : "") + '" data-c="' + c.key + '" aria-pressed="' + (c.key === catActual) + '">' + esc(c.nombre) + " <small>" + n + "</small></button>";
     }).join("");
-    $("#shopDesc").textContent = CATS.filter(function (c) { return c.key === catActual; })[0].desc;
+    var cat = CATS.filter(function (c) { return c.key === catActual; })[0];
+    $("#shopDesc").textContent = cat ? cat.desc : "";
   }
   function renderGrid() {
-    var lista = PRODUCTOS.filter(function (p) { return catActual === "todos" || p.cats.indexOf(catActual) > -1; });
+    var lista = PRODUCTOS.filter(function (p) { return enCat(p, catActual); });
     $("#shopGrid").innerHTML = lista.map(function (p) {
-      return '<article class="prod"><div class="prod__img">' + prodImg(p) + '</div><div class="prod__body">' +
-        '<p class="prod__type">' + p.tipo + (p.pres ? " · " + p.pres : "") + "</p><h3>" + p.nombre + "</h3><p>" + p.txt + "</p>" +
+      var sin = p.stock === false;
+      return '<article class="prod' + (sin ? " is-out" : "") + '"><div class="prod__img">' + prodImg(p) + (sin ? '<span class="prod__out">Sin stock</span>' : "") + '</div><div class="prod__body">' +
+        '<p class="prod__type">' + esc(p.tipo) + "</p><h3>" + esc(p.nombre) + "</h3><p>" + esc(p.txt) + "</p>" +
         '<div class="prod__foot"><b>' + (p.precio ? pesos(p.precio) : "Consultar precio") + "</b>" +
-        (cartData[p.id] ? qtyHtml(p.id) : '<button type="button" class="btn btn--primary btn--sm" data-add="' + p.id + '">Agregar</button>') +
+        (sin ? '<a class="btn btn--ghost btn--sm" target="_blank" rel="noopener" href="' + waLink("Hola Virginia, ¿cuándo te vuelve a entrar " + p.nombre + "?") + '">Avisame</a>' :
+          cartData[p.id] ? qtyHtml(p.id) : '<button type="button" class="btn btn--primary btn--sm" data-add="' + p.id + '">Agregar</button>') +
         "</div></div></article>";
     }).join("");
   }
   function save() { try { localStorage.setItem("va-pedido", JSON.stringify(cartData)); } catch (e) {} }
   function items() { return Object.keys(cartData).filter(function (id) { return cartData[id] > 0 && prod(id); }); }
+  var pedido = { total: 0, sinPrecio: false };
+  function cartMsg() {
+    var ids = items(), nombre = ($("#cartName").value || "").trim();
+    return "Hola Virginia" + (nombre ? ", soy " + nombre : "") + ". Quiero hacer este pedido de Siluma:\n" + ids.map(function (id) { var p = prod(id); return "• " + cartData[id] + " x " + p.nombre + (p.precio ? " (" + pesos(p.precio * cartData[id]) + ")" : ""); }).join("\n") +
+      (pedido.sinPrecio ? "" : "\nTotal: " + pesos(pedido.total)) + "\n¿Me confirmás si está disponible y cuándo lo puedo retirar?";
+  }
   function renderCart() {
     var ids = items(), total = 0, sinPrecio = false, count = 0;
     ids.forEach(function (id) { var p = prod(id); count += cartData[id]; if (p.precio) total += p.precio * cartData[id]; else sinPrecio = true; });
+    pedido = { total: total, sinPrecio: sinPrecio };
     $("#cartCount").textContent = count;
     $("#cartBtn").hidden = !count;
     $("#cartList").innerHTML = ids.length ? ids.map(function (id) {
       var p = prod(id);
-      return '<li><div class="cart__img">' + prodImg(p) + '</div><div class="cart__name"><b>' + p.nombre + "</b><small>" + (p.pres || p.tipo) + "</small></div>" + qtyHtml(id) + "</li>";
+      return '<li><div class="cart__img">' + prodImg(p) + '</div><div class="cart__name"><b>' + esc(p.nombre) + "</b><small>" + esc(p.tipo) + "</small></div>" + qtyHtml(id) + "</li>";
     }).join("") : '<li class="cart__empty">Todavía no agregaste productos.</li>';
     $("#cartTotal").textContent = !count ? "" : sinPrecio ? count + (count === 1 ? " producto" : " productos") + " · te confirmo el total por WhatsApp" : "Total: " + pesos(total);
-    var msg = "Hola Virginia, quiero hacer este pedido de Siluma:\n" + ids.map(function (id) { var p = prod(id); return "• " + cartData[id] + " x " + p.nombre + (p.precio ? " (" + pesos(p.precio * cartData[id]) + ")" : ""); }).join("\n") +
-      (sinPrecio ? "" : "\nTotal: " + pesos(total)) + "\n¿Me confirmás si está disponible y cuándo lo puedo retirar?";
-    $("#cartSend").href = waLink(msg);
+    $("#cartSend").href = waLink(cartMsg());
     $("#cartSend").classList.toggle("is-off", !count);
   }
   function refresh() { save(); renderGrid(); renderCart(); }
@@ -257,9 +241,20 @@
     if (d) { var k = d.dataset.dec; cartData[k] = Math.max(0, (cartData[k] || 0) - 1); if (!cartData[k]) delete cartData[k]; refresh(); }
     if (e.target.closest("[data-close]")) openCart(false);
   });
+  $("#cartName").addEventListener("input", function () { $("#cartSend").href = waLink(cartMsg()); });
   $("#cartBtn").addEventListener("click", function () { openCart(true); });
   $("#cartClear").addEventListener("click", function () { cartData = {}; refresh(); openCart(false); });
-  $("#cartSend").addEventListener("click", function (e) { if (!items().length) e.preventDefault(); });
+  // Al enviar, el pedido además queda anotado en el panel (Pedidos)
+  $("#cartSend").addEventListener("click", function (e) {
+    var ids = items(); if (!ids.length) { e.preventDefault(); return; }
+    var fresh = VA.load(), n = fresh.pedidos.length + 1;
+    fresh.pedidos.unshift({
+      id: "P-" + String(n).padStart(4, "0"), cliente: ($("#cartName").value || "").trim() || "Clienta de la web", tel: "", fecha: new Date().toISOString(), estado: "Nuevo",
+      items: ids.map(function (id) { var p = prod(id); return { id: id, nombre: p.nombre, qty: cartData[id], precio: p.precio || 0 }; })
+    });
+    VA.save(fresh);
+    setTimeout(function () { cartData = {}; refresh(); openCart(false); toast("¡Listo! Te respondo por WhatsApp."); }, 400);
+  });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#cart").hidden) openCart(false); });
   renderFilter(); renderGrid(); renderCart();
 

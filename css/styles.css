@@ -392,3 +392,21 @@ p{margin:0 0 1em}
   .shop-help{flex-direction:column;text-align:center}
   .cart-btn{left:16px;bottom:20px}
 }
+
+/* Aviso de arriba y promociones (se cargan desde el panel) */
+.promo-bar{display:block;background:var(--plum);color:#fff;text-align:center;font-size:.92rem;letter-spacing:.02em;padding:9px 16px;text-decoration:none}
+.promo-bar:hover{background:var(--mauve-d)}
+.section--promos{padding-block:64px 0}
+.promos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px}
+.promo{position:relative;background:linear-gradient(140deg,#fff,var(--blush-2));border:1px solid var(--line);border-radius:var(--r);padding:26px 24px 22px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.promo__tag{align-self:flex-start;background:var(--mauve-d);color:#fff;border-radius:999px;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;margin-bottom:12px}
+.promo h3{margin-bottom:.3em}
+.promo p{color:var(--ink-2);font-size:.97rem}
+.promo__foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.promo__foot small{color:var(--ink-2)}
+.prod__img{position:relative}
+.prod__out{position:absolute;left:12px;top:12px;background:var(--plum);color:#fff;border-radius:999px;font-size:.78rem;padding:4px 12px;letter-spacing:.04em}
+.prod.is-out .prod__img img{filter:grayscale(.6);opacity:.75}
+.cart__who{display:grid;gap:6px;font-size:.88rem;color:var(--ink-2);margin-bottom:12px}
+.cart__who input{height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font:400 1rem var(--f-sans);color:var(--ink)}
+.cart__who input:focus{outline:none;border-color:var(--mauve-d)}
