@@ -10,7 +10,10 @@ window.VA_DEFAULT = {
     direccion: "Dr. Baraja 227",
     ciudad: "Viedma, Río Negro",
     instagram: "estetica_v.a",
-    linkResena: "https://www.google.com/maps/search/?api=1&query=Virginia+Adami+Centro+de+Est%C3%A9tica+Viedma",
+    linkResena: "https://maps.google.com/?cid=5159012006389925065",
+    googleUrl: "https://maps.google.com/?cid=5159012006389925065",
+    googleNota: "5,0",
+    googleTotal: 2,
     aviso: "Diciembre: piernas completas + cavado con 25% off. Reservá tu turno online."
   },
   horarios: [
@@ -84,5 +87,18 @@ window.VA_DEFAULT = {
     { id: "P-0001", cliente: "Laura Gómez", tel: "2920 000101", fecha: "2026-11-30T11:15:00", estado: "Listo para retirar",
       items: [{ id: "agua-micelar", nombre: "Agua micelar", qty: 1, precio: 26000 }, { id: "gel-limpieza", nombre: "Gel de limpieza", qty: 1, precio: 28700 }] }
   ],
-  solicitudes: []
+  solicitudes: [],
+  // Reseñas de su Perfil de Google (copiadas a mano desde Google Maps)
+  resenas: [
+    { id: "r1", autor: "Ivana A.", estrellas: 5, fecha: "Marzo 2026", visible: true, texto: "Excelente atención y confort!! El espacio es muy íntimo, las chicas son muy amables y dan seguridad." },
+    { id: "r2", autor: "Marina B.", estrellas: 5, fecha: "Junio 2026", visible: true, texto: "" }
+  ],
+  // La pregunta de los descuentos se arma sola con los precios (no va acá)
+  preguntas: [
+    { p: "¿Duele la depilación láser?", r: "La mayoría siente un leve calor o un pequeño pinchazo. El equipo tiene sistema de enfriamiento, así que es muy tolerable. En la primera consulta probamos juntas cómo lo sentís." },
+    { p: "¿Cuántas sesiones voy a necesitar?", r: "Depende de cada piel, del tipo de vello y de la zona. En la consulta evaluamos tu caso y te digo una cantidad aproximada." },
+    { p: "¿Cada cuánto tengo que ir?", r: "Al principio las sesiones se espacian unas semanas, y después cada vez más, a medida que el vello va saliendo menos." },
+    { p: "¿Qué tengo que hacer antes de la sesión?", r: "Venir con la zona rasurada con maquinita (no con cera ni pinza), sin cremas ni perfumes, y evitar el sol fuerte los días previos." },
+    { p: "¿Se puede hacer en verano?", r: "Sí, con algunos cuidados: protector solar todos los días y evitar exponer la zona al sol justo antes y después de la sesión." }
+  ]
 };

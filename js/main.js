@@ -22,20 +22,9 @@
     { key: "consulta", nombre: "Consulta y evaluación", dur: "20 min", precio: trat("consulta"), id: "bad37119-fc1b-451e-a35c-fce1574a8703" }
   ];
 
-  var RESENAS = [
-    { autor: "Lucía M.", texto: "Excelente atención, Virginia te explica todo con mucha paciencia. Ya en la tercera sesión se notaba un montón." },
-    { autor: "Florencia R.", texto: "Hice piernas completas y axilas. Las sesiones son rápidas y el lugar es súper cálido y limpio." },
-    { autor: "Camila B.", texto: "Me armó una rutina de skin care a medida y mi piel cambió muchísimo. ¡La recomiendo siempre!" }
-  ];
-
-  var FAQ = [
-    ["¿Duele la depilación láser?", "La mayoría siente un leve calor o un pequeño pinchazo. El equipo tiene sistema de enfriamiento, así que es muy tolerable. En la primera consulta probamos juntas cómo lo sentís."],
-    ["¿Cuántas sesiones voy a necesitar?", "Depende de cada piel, del tipo de vello y de la zona. En la consulta evaluamos tu caso y te digo una cantidad aproximada."],
-    ["¿Cada cuánto tengo que ir?", "Al principio las sesiones se espacian unas semanas, y después cada vez más, a medida que el vello va saliendo menos."],
-    ["¿Qué tengo que hacer antes de la sesión?", "Venir con la zona rasurada con maquinita (no con cera ni pinza), sin cremas ni perfumes, y evitar el sol fuerte los días previos."],
-    ["¿Se puede hacer en verano?", "Sí, con algunos cuidados: protector solar todos los días y evitar exponer la zona al sol justo antes y después de la sesión."],
-    ["¿Cómo funcionan los descuentos?", "Si combinás zonas en la misma sesión tenés " + pct(2) + "% con 2 zonas, " + pct(3) + "% con 3, " + pct(4) + "% con 4 y " + pct(5) + "% con 5 o más." + (D.efectivo ? " Pagando en efectivo sumás un " + D.efectivo + "% más." : "")]
-  ];
+  // Preguntas: panel → Preguntas frecuentes. La de descuentos se arma sola con los precios.
+  var FAQ = D.preguntas.filter(function (f) { return f.p && f.r; }).map(function (f) { return [esc(f.p), esc(f.r)]; });
+  FAQ.push(["¿Cómo funcionan los descuentos?", "Si combinás zonas en la misma sesión tenés " + pct(2) + "% con 2 zonas, " + pct(3) + "% con 3, " + pct(4) + "% con 4 y " + pct(5) + "% con 5 o más." + (D.efectivo ? " Pagando en efectivo sumás un " + D.efectivo + "% más." : "")]);
 
   var ICONS = {
     wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>',
@@ -126,9 +115,15 @@
   });
 
   /* ---------- Reseñas y preguntas ---------- */
-  $("#reviews").innerHTML = RESENAS.map(function (r) {
-    return '<article class="review"><div class="stars" aria-label="5 estrellas">★★★★★</div><p>“' + r.texto + "”</p><small>" + r.autor + " · Google</small></article>";
-  }).join("");
+  // Reseñas de Google: panel → Reseñas
+  var L0 = D.local, estrellas = function (n) { n = Math.max(1, Math.min(5, +n || 5)); return '<span class="stars" aria-label="' + n + ' estrellas">' + "★★★★★".slice(0, n) + '<i>' + "★★★★★".slice(n) + "</i></span>"; };
+  $("#gSum").innerHTML = L0.googleTotal ? '<span class="g-logo" aria-hidden="true">G</span><b>' + esc(L0.googleNota) + "</b>" + estrellas(Math.round(parseFloat(String(L0.googleNota).replace(",", ".")))) +
+    "<span>" + esc(L0.googleTotal) + (L0.googleTotal == 1 ? " opinión" : " opiniones") + ' en Google</span>' + (L0.googleUrl ? '<a class="link-arrow" target="_blank" rel="noopener" href="' + esc(L0.googleUrl) + '">Ver en Google</a>' : "") : "";
+  var RES = D.resenas.filter(function (r) { return r.visible !== false && (r.texto || "").trim(); });
+  $("#reviews").innerHTML = RES.map(function (r) {
+    return '<article class="review">' + estrellas(r.estrellas) + "<p>“" + esc(r.texto) + "”</p><small>" + esc(r.autor) + " · Google" + (r.fecha ? " · " + esc(r.fecha) : "") + "</small></article>";
+  }).join("") + '<article class="review review--cta"><p class="review__q">¿Ya te atendiste conmigo?</p><p>Contame cómo te fue. Tu reseña ayuda a otras chicas a encontrarme.</p>' +
+    '<a class="btn btn--primary btn--sm" target="_blank" rel="noopener" href="' + esc(L0.linkResena || L0.googleUrl) + '">Dejar mi reseña en Google</a></article>';
   $("#faq").innerHTML = FAQ.map(function (f, i) {
     return "<details" + (i === 0 ? " open" : "") + "><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>";
   }).join("");

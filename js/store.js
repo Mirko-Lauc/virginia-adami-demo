@@ -4,7 +4,7 @@
 (function () {
   "use strict";
   var KEY = "va_data_v1";
-  var LISTAS = ["horarios", "zonas", "tratamientos", "promos", "cats", "productos", "pedidos", "solicitudes"];
+  var LISTAS = ["horarios", "zonas", "tratamientos", "promos", "cats", "productos", "pedidos", "solicitudes", "resenas", "preguntas"];
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 
   function load() {

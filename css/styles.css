@@ -410,3 +410,21 @@ p{margin:0 0 1em}
 .cart__who{display:grid;gap:6px;font-size:.88rem;color:var(--ink-2);margin-bottom:12px}
 .cart__who input{height:44px;border-radius:12px;border:1.5px solid var(--line);background:#fff;padding:0 14px;font:400 1rem var(--f-sans);color:var(--ink)}
 .cart__who input:focus{outline:none;border-color:var(--mauve-d)}
+
+/* Reseñas de Google (panel → Reseñas) */
+.reviews{grid-template-columns:repeat(auto-fit,minmax(260px,360px));justify-content:center}
+.review{display:flex;flex-direction:column;gap:10px}
+.review .stars{margin-bottom:0}
+.stars i{font-style:normal;color:#E3D3C8}
+.review small{margin-top:auto}
+.review--cta{background:var(--plum);border-color:var(--plum);color:#F4E4E7;justify-content:center}
+.review--cta p{font:400 1rem/1.5 var(--f-sans);color:#F4E4E7}
+.review--cta .review__q{font:600 1.5rem/1.2 var(--f-serif);color:#fff}
+.review--cta .btn{align-self:flex-start;background:#fff;color:var(--plum)}
+.review--cta .btn:hover{background:var(--blush-2)}
+.g-sum{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 12px;margin:-14px auto 28px;color:var(--ink-2)}
+.g-sum:empty{display:none}
+.g-sum b{font:600 1.6rem var(--f-serif);color:var(--plum)}
+.g-sum .stars{color:#C9A15A;letter-spacing:2px}
+.g-logo{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 1rem Arial,sans-serif;color:#4285F4;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+@media (max-width:640px){.reviews{grid-template-columns:1fr}}

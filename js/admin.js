@@ -50,7 +50,7 @@
   var VIEWS = [
     ["inicio", "Inicio", "home"], ["promos", "Promociones", "tag"], ["precios", "Precios", "price"],
     ["tienda", "Tienda Siluma", "box"], ["pedidos", "Pedidos", "cart"], ["turnos", "Turnos", "cal"],
-    ["resenas", "Pedir reseñas", "star"], ["datos", "Datos y horarios", "settings"]
+    ["resenas", "Reseñas", "star"], ["preguntas", "Preguntas frecuentes", "msg"], ["datos", "Datos y horarios", "settings"]
   ];
   function drawNav() {
     var nuevos = D.pedidos.filter(function (p) { return p.estado === "Nuevo"; }).length;
@@ -292,16 +292,93 @@
       '<section class="panel"><h3>Links para compartir</h3><p class="muted">Ponelos en tu Instagram, en el estado de WhatsApp o en tu Perfil de Google.</p>' +
       linkRow("Tu página", location.href.replace(/admin\.html.*$/, "")) + linkRow("Sacar turno online", AGENDA) +
       '<p class="muted small">Horarios y tratamientos de la agenda se cambian dentro de Agendame (Ajustes).</p></section></div>';
-    content.addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (b) copiar(b.getAttribute("data-copy")); });
   };
+  content.addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (b) copiar(b.getAttribute("data-copy")); });
   function linkRow(label, url) { return '<div class="linkrow"><div><b>' + label + "</b><small>" + esc(url.replace(/^https?:\/\//, "")) + '</small></div><button class="btn btn--sm btn--ghost" type="button" data-copy="' + esc(url) + '">' + I("copy") + "Copiar</button></div>"; }
   function copiar(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Link copiado"); }, function () { prompt("Copiá el link:", t); }); }
+
+  /* ---------- Reseñas de Google que se ven en la página ---------- */
+  function starSel(n, i) { return '<label class="select select--sm"><span class="sr">Estrellas</span><select class="rst" data-i="' + i + '">' + [5, 4, 3, 2, 1].map(function (s) { return '<option value="' + s + '"' + (s == n ? " selected" : "") + ">" + "★★★★★".slice(0, s) + "</option>"; }).join("") + "</select></label>"; }
+  function resHtml() {
+    var L = D.local;
+    return '<form id="resForm" class="res-form"><section class="panel"><div class="panel__head"><h3>Tus reseñas de Google en la página</h3><small class="muted">Copiá acá las reseñas de tu Perfil de Google. Las que no tienen texto no se muestran.</small></div>' +
+      '<div class="gsum-edit"><label class="field"><span>Puntaje en Google</span><input id="gNota" value="' + esc(L.googleNota) + '" placeholder="5,0"></label>' +
+      '<label class="field"><span>Cantidad de opiniones</span><input id="gTotal" type="number" min="0" value="' + esc(L.googleTotal) + '"></label>' +
+      '<label class="field grow"><span>Link a tu ficha de Google</span><input id="gUrl" type="url" value="' + esc(L.googleUrl) + '"></label></div>' +
+      '<div id="rlist">' + D.resenas.map(function (r, i) {
+        return '<div class="rrow"><div class="rrow__top"><input class="rau" data-i="' + i + '" value="' + esc(r.autor) + '" placeholder="Nombre (ej.: Laura G.)" aria-label="Nombre">' + starSel(r.estrellas, i) +
+          '<input class="rfe" data-i="' + i + '" value="' + esc(r.fecha) + '" placeholder="Fecha (ej.: Marzo 2026)" aria-label="Fecha">' +
+          '<label class="tgl tgl--sm"><input type="checkbox" class="rvi" data-i="' + i + '"' + (r.visible !== false ? " checked" : "") + "><span></span><em>" + (r.visible !== false ? "En la página" : "Oculta") + "</em></label>" +
+          '<button type="button" class="icon-btn icon-btn--sm" data-delr="' + i + '" aria-label="Quitar reseña de ' + esc(r.autor) + '">' + I("trash") + "</button></div>" +
+          '<textarea class="rtx" data-i="' + i + '" rows="2" placeholder="Lo que escribió (si dejó solo estrellas, queda vacío)" aria-label="Texto de la reseña">' + esc(r.texto) + "</textarea></div>";
+      }).join("") + "</div>" +
+      '<div class="res-actions"><button type="button" class="add-row" id="addR">' + I("plus") + 'Agregar reseña</button><a class="link-arrow" href="' + esc(L.googleUrl) + '" target="_blank" rel="noopener">Ver mis reseñas en Google</a></div>' +
+      '<div class="savebar savebar--in"><span class="muted">Se ven en "Reseñas de Google" de tu página.</span><button class="btn btn--primary" type="submit">Guardar reseñas</button></div></section></form>' +
+      '<h2 class="subhead">Pedir reseñas nuevas</h2>';
+  }
+  function wireRes() {
+    var f = $("resForm");
+    function leer() {
+      D.local.googleNota = $("gNota").value.trim(); D.local.googleTotal = Math.max(0, Math.round(+$("gTotal").value || 0)); D.local.googleUrl = $("gUrl").value.trim();
+      f.querySelectorAll(".rau").forEach(function (x) { D.resenas[+x.dataset.i].autor = x.value.trim(); });
+      f.querySelectorAll(".rst").forEach(function (x) { D.resenas[+x.dataset.i].estrellas = +x.value; });
+      f.querySelectorAll(".rfe").forEach(function (x) { D.resenas[+x.dataset.i].fecha = x.value.trim(); });
+      f.querySelectorAll(".rvi").forEach(function (x) { D.resenas[+x.dataset.i].visible = x.checked; });
+      f.querySelectorAll(".rtx").forEach(function (x) { D.resenas[+x.dataset.i].texto = x.value.trim(); });
+    }
+    f.addEventListener("click", function (e) {
+      if (e.target.closest("#addR")) { leer(); D.resenas.unshift({ id: "r" + Date.now(), autor: "", estrellas: 5, fecha: "", visible: true, texto: "" }); R.resenas(); $("content").querySelector(".rau").focus(); }
+      var d = e.target.closest("[data-delr]");
+      if (d && confirm("¿Quitar esta reseña de tu página?")) { leer(); D.resenas.splice(+d.getAttribute("data-delr"), 1); save("Reseña quitada"); R.resenas(); }
+    });
+    f.addEventListener("change", function (e) { if (e.target.classList.contains("rvi")) e.target.parentNode.querySelector("em").textContent = e.target.checked ? "En la página" : "Oculta"; });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); leer();
+      D.resenas = D.resenas.filter(function (r) { return r.autor || r.texto; });
+      save("Reseñas guardadas. Ya se ven en tu página."); R.resenas();
+    });
+  }
+
+  /* ---------- Preguntas frecuentes ---------- */
+  R.preguntas = function () {
+    content.innerHTML = '<div class="note">' + I("msg") + '<p>Estas preguntas se ven en "Preguntas frecuentes" de tu página. La de los descuentos se arma sola con tus precios, así que no hace falta cargarla.</p></div>' +
+      '<form id="fForm"><section class="panel"><div id="flist">' + D.preguntas.map(function (q, i) {
+        return '<div class="frow"><div class="frow__num">' + (i + 1) + '</div><div class="frow__fields"><input class="fp" data-i="' + i + '" value="' + esc(q.p) + '" placeholder="Pregunta" aria-label="Pregunta ' + (i + 1) + '">' +
+          '<textarea class="fr" data-i="' + i + '" rows="2" placeholder="Respuesta" aria-label="Respuesta ' + (i + 1) + '">' + esc(q.r) + "</textarea></div>" +
+          '<div class="frow__btns"><button type="button" class="icon-btn icon-btn--sm" data-up="' + i + '" aria-label="Subir"' + (i ? "" : " disabled") + ">↑</button>" +
+          '<button type="button" class="icon-btn icon-btn--sm" data-down="' + i + '" aria-label="Bajar"' + (i < D.preguntas.length - 1 ? "" : " disabled") + ">↓</button>" +
+          '<button type="button" class="icon-btn icon-btn--sm" data-delf="' + i + '" aria-label="Quitar pregunta">' + I("trash") + "</button></div></div>";
+      }).join("") + "</div>" +
+      '<button type="button" class="add-row" id="addF">' + I("plus") + "Agregar pregunta</button></section>" +
+      '<div class="savebar"><span class="muted">Los cambios se ven en tu página apenas guardás.</span><button class="btn btn--primary" type="submit">Guardar preguntas</button></div></form>';
+    var f = $("fForm");
+    function leer() {
+      f.querySelectorAll(".fp").forEach(function (x) { D.preguntas[+x.dataset.i].p = x.value.trim(); });
+      f.querySelectorAll(".fr").forEach(function (x) { D.preguntas[+x.dataset.i].r = x.value.trim(); });
+    }
+    f.addEventListener("click", function (e) {
+      var b = e.target.closest("button"); if (!b || b.type === "submit") return;
+      leer();
+      if (b.id === "addF") { D.preguntas.push({ p: "", r: "" }); R.preguntas(); var ps = content.querySelectorAll(".fp"); ps[ps.length - 1].focus(); return; }
+      var i;
+      if (b.dataset.up) { i = +b.dataset.up; D.preguntas.splice(i - 1, 0, D.preguntas.splice(i, 1)[0]); }
+      else if (b.dataset.down) { i = +b.dataset.down; D.preguntas.splice(i + 1, 0, D.preguntas.splice(i, 1)[0]); }
+      else if (b.dataset.delf) { if (!confirm("¿Quitar esta pregunta?")) return; D.preguntas.splice(+b.dataset.delf, 1); }
+      else return;
+      R.preguntas(); toast("Tocá Guardar preguntas para confirmar.");
+    });
+    f.addEventListener("submit", function (e) {
+      e.preventDefault(); leer();
+      D.preguntas = D.preguntas.filter(function (q) { return q.p || q.r; });
+      save("Preguntas guardadas. Ya se ven en tu página."); R.preguntas();
+    });
+  };
 
   /* ---------- Pedir reseñas ---------- */
   var PLANTILLA = "¡Hola {nombre}! Gracias por venir al centro 💕\n¿Me ayudás con una reseña en Google? Son 30 segundos y me ayuda muchísimo a que otras chicas me encuentren:\n{link}";
   R.resenas = function () {
     var link = D.local.linkResena;
-    content.innerHTML = '<div class="cols2 cols2--ask">' +
+    content.innerHTML = resHtml() + '<div class="cols2 cols2--ask">' +
       '<section class="panel"><h3>Mandar por WhatsApp</h3><p class="muted">Escribí el nombre y el celular de tu clienta. Se abre WhatsApp con el mensaje listo para enviar.</p>' +
       '<form id="askForm"><div class="row2"><label class="field"><span>Nombre</span><input id="aName" placeholder="Ej.: Laura" required></label>' +
       '<label class="field"><span>Celular</span><input id="aPhone" type="tel" inputmode="tel" placeholder="Ej.: 2920 112233" required></label></div>' +
@@ -312,7 +389,7 @@
       '<div class="qr-print" id="qrPrint"><img src="img/mark-va.png" alt="" width="64" height="50"><p class="hand">¿Te gustó tu sesión?</p><div id="qr"></div><small>Escaneá y dejame tu reseña en Google</small></div>' +
       '<div class="qr-actions"><button class="btn btn--ghost btn--sm" type="button" id="copyLink">' + I("copy") + 'Copiar link</button><button class="btn btn--ghost btn--sm" type="button" id="printQr">Imprimir</button></div></section></div>' +
       '<section class="panel"><div class="panel__head"><h3>A quién le pediste reseña</h3><small class="muted">' + D.solicitudes.length + " en total</small></div><div id=\"hist\"></div></section>";
-    $("aMsg").value = PLANTILLA;
+    $("aMsg").value = PLANTILLA; wireRes();
     function msg() { return $("aMsg").value.replace(/\{nombre\}/g, $("aName").value.trim() || "Laura").replace(/\{link\}/g, link); }
     function prev() { $("aPrev").textContent = msg(); }
     ["aName", "aMsg"].forEach(function (id) { $(id).addEventListener("input", prev); }); prev();
