@@ -86,7 +86,7 @@
     var p = pct(n), d = sub * p / 100;
     var cash = $("#cash").checked, c = cash ? (sub - d) * D.efectivo / 100 : 0;
     var total = sub - d - c;
-    $("#calcList").innerHTML = n ? elegidas.map(function (z) { return "<li>" + z.nombre + "</li>"; }).join("") : '<li class="empty">Todavía no elegiste zonas.</li>';
+    $("#calcList").innerHTML = n ? elegidas.map(function (z) { return "<li>" + esc(z.nombre) + "</li>"; }).join("") : '<li class="empty">Todavía no elegiste zonas.</li>';
     $("#cSub").textContent = money(sub);
     $("#cDiscRow").hidden = !p;
     $("#cDiscLbl").textContent = "Descuento " + n + " zonas (" + p + "%)";
