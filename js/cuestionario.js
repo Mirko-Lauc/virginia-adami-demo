@@ -50,8 +50,20 @@
       { id: "sena", tipo: "radio", t: "¿Pedimos seña para reservar?", h: "Se paga por Mercado Pago y va directo a tu cuenta.", o: ["No", "Sí, para todos los turnos", "Solo para los tratamientos largos", "Lo vemos más adelante"], otro: true, otroT: "¿De cuánto?" },
       { id: "cancela", tipo: "radio", t: "Tus clientas pueden cancelar o cambiar el turno solas hasta", o: ["24 h antes", "48 h antes", "12 h antes"] },
       { id: "record", tipo: "radio", t: "El recordatorio por WhatsApp, ¿cuándo?", o: ["El día anterior", "El mismo día a la mañana", "Los dos"] },
-      { id: "reservo", tipo: "radio", t: "¿Qué hacemos con Reservo?", o: ["Lo dejo cuando Agendame ande bien", "Lo uso un tiempo en paralelo", "Lo sigo usando solo para las fichas", "Lo charlamos"] },
-      { id: "fichas", tipo: "area", t: "Fichas de pacientes: ¿qué anotás hoy en cada ficha?", h: "Solo qué datos usás (por ejemplo fototipo, zonas, parámetros del equipo). No me pases datos de tus clientas." }
+      { id: "reservo", tipo: "radio", t: "¿Qué hacemos con Reservo?", o: ["Lo dejo cuando Agendame ande bien", "Lo uso un tiempo en paralelo", "Lo charlamos"] }
+    ]},
+    { t: "Las fichas de tus clientas", i: "Las fichas van a estar dentro de tu Agendame, unidas a los turnos y en privado: solo las ves vos. Contame cómo trabajás hoy, así las armo a tu medida. No me pases datos de ninguna clienta, solo cómo usás las fichas.", q: [
+      { id: "f_uso", tipo: "check", t: "¿Para qué usás las fichas?", o: ["Saber qué zonas y cuántas sesiones lleva cada clienta", "Anotar los parámetros del equipo en cada sesión", "Ver la evolución con fotos", "Tener a mano alergias, medicación y contraindicaciones", "Guardar el consentimiento firmado", "Recordar qué productos Siluma le recomendé", "Saber cuándo le toca volver"], otro: true },
+      { id: "f_datos", tipo: "check", t: "¿Qué datos anotás en cada ficha?", h: "Marcá todos los que uses.", o: ["Fecha de nacimiento", "Fototipo o tipo de piel", "Zonas tratadas", "Parámetros por sesión (energía, fluencia, spot)", "Cantidad de sesiones hechas", "Alergias y medicación", "Embarazo o lactancia", "Enfermedades o tratamientos de la piel", "Fotos de antes y después", "Rutina y productos que usa", "Observaciones de cada sesión", "Pagos o señas de cada sesión"], otro: true },
+      { id: "f_cuantas", tipo: "radio", t: "¿Cuántas fichas tenés hoy en Reservo, más o menos?", o: ["Menos de 50", "50 a 200", "200 a 500", "Más de 500", "No sé"] },
+      { id: "f_migrar", tipo: "radio", t: "¿Querés pasar tus fichas de Reservo a Agendame?", o: ["Sí, todas", "Solo las de las clientas que siguen viniendo", "Prefiero empezar de cero", "No sé si Reservo deja descargarlas"] },
+      { id: "f_quien", tipo: "radio", t: "¿Quién completa y mira las fichas?", o: ["Solo yo", "Yo y mi equipo, todas ven todo", "Cada una ve solo las de sus clientas"] },
+      { id: "f_cuando", tipo: "radio", t: "¿Cuándo completás la ficha?", o: ["Durante la sesión, desde el celular", "Después de la sesión, en la compu", "Un poco y un poco"] },
+      { id: "f_previo", tipo: "radio", t: "¿Te serviría que la clienta nueva complete sus datos antes de venir?", h: "Desde el celular: datos, alergias y medicación, y que firme el consentimiento. Vos lo encontrás ya cargado en su ficha.", o: ["Sí, me ahorraría mucho tiempo", "Tal vez", "No, prefiero hacerlo yo en la primera sesión"] },
+      { id: "f_fotos", tipo: "radio", t: "¿Sacás fotos de antes y después?", o: ["Sí, siempre", "A veces", "No"] },
+      { id: "f_consent", tipo: "radio", t: "¿Hacés firmar un consentimiento?", o: ["Sí, en papel", "Sí, digital", "No"] },
+      { id: "f_aviso", tipo: "radio", t: "¿Te sirve que el sistema te avise cuándo le toca la próxima sesión a cada clienta?", h: "Por ejemplo, a los 30 o 45 días del último láser, para mandarle un mensaje.", o: ["Sí", "No", "Lo pensamos"] },
+      { id: "f_reservo", tipo: "area", t: "¿Qué te gusta y qué no de las fichas de Reservo? ¿Qué te falta?", h: "Si podés, mandame por WhatsApp una captura de una ficha vacía, sin datos de clientas." }
     ]},
     { t: "Mejoras posibles", i: "Todo lo que se le puede sumar a tu página. Marcá cada una: algunas entran ahora y otras pueden ser una segunda etapa. Yo te digo cuáles.", q: [
       { id: "mejoras", tipo: "prioridad", t: "¿Qué te gustaría sumar?", items: [
