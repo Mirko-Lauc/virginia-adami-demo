@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tu página final · Virginia Adami</title>
+  <meta name="description" content="Cuestionario para definir la página final de Virginia Adami · Centro de Estética.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#8E5A63">
+  <link rel="icon" href="img/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/cuestionario.css?v=2">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top__in">
+      <img src="img/logo-va.png" alt="Virginia Adami · Centro de Estética" class="top__logo" width="160" height="48">
+      <span class="top__save" id="saved" aria-live="polite"></span>
+    </div>
+    <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+  </header>
+
+  <main class="wrap" id="app">
+    <section class="intro" id="intro">
+      <p class="eyebrow">Tu página final</p>
+      <h1>Armemos tu página <em>a tu medida</em></h1>
+      <p>Virginia, la demo que viste es la base. Con estas preguntas decidimos qué queda, qué cambia y qué se suma, y en qué orden.</p>
+      <ul class="intro__tips">
+        <li>Son 10 pasos cortos, unos 15 minutos.</li>
+        <li>No hay respuestas incorrectas. Si no sabés algo, salteala.</li>
+        <li>Se guarda sola en este celular o compu: podés cerrar y seguir después.</li>
+        <li>Al final me mandás tus respuestas por WhatsApp con un botón.</li>
+      </ul>
+      <button class="btn" id="start" type="button">Empezar</button>
+      <p class="muted"><a href="index.html" target="_blank" rel="noopener">Ver la demo de nuevo</a></p>
+    </section>
+
+    <form id="form" hidden novalidate>
+      <p class="step-n" id="stepN"></p>
+      <h2 id="stepT"></h2>
+      <p class="step-i" id="stepI"></p>
+      <div id="stepQ"></div>
+      <nav class="nav">
+        <button class="btn btn--ghost" id="prev" type="button">Anterior</button>
+        <button class="btn" id="next" type="button">Siguiente</button>
+      </nav>
+    </form>
+
+    <section id="end" hidden>
+      <p class="eyebrow">Último paso</p>
+      <h2>¡Gracias, Virginia!</h2>
+      <p>Revisá tus respuestas y mandámelas. Con esto armo tu página final y te la muestro.</p>
+      <div class="actions">
+        <a class="btn btn--wa" id="sendWa" target="_blank" rel="noopener">Mandármelas por WhatsApp</a>
+        <button class="btn btn--ghost" id="copy" type="button">Copiar respuestas</button>
+        <button class="btn btn--ghost" id="print" type="button">Guardar en PDF</button>
+      </div>
+      <p class="muted">Si el mensaje llega cortado, tocá "Copiar respuestas" y pegalo en nuestro chat.</p>
+      <p class="muted" id="copied" aria-live="polite"></p>
+      <pre class="summary" id="summary"></pre>
+      <button class="btn btn--ghost" id="back" type="button">Volver a editar</button>
+    </section>
+  </main>
+
+  <footer class="foot wrap">Cuestionario de <b>Mirko Sistemas</b> · mirkosistemas.com</footer>
+  <script src="js/cuestionario.js?v=2"></script>
+</body>
+</html>
