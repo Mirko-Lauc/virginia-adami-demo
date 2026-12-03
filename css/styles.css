@@ -428,3 +428,75 @@ p{margin:0 0 1em}
 .g-sum .stars{color:#C9A15A;letter-spacing:2px}
 .g-logo{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;font:700 1rem Arial,sans-serif;color:#4285F4;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 @media (max-width:640px){.reviews{grid-template-columns:1fr}}
+
+/* ===== Página final (respuestas del cuestionario) ===== */
+/* Para todas las personas */
+.all{margin-top:72px;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;background:var(--blush-2);border-radius:28px;padding:40px 44px}
+.all h3{font-size:clamp(1.6rem,2.6vw,2.1rem)}
+.all__txt p:last-child{color:var(--ink-2);margin:0}
+.all__list{list-style:none;padding:0;margin:0;display:grid;gap:14px}
+.all__list li{background:#fff;border-radius:16px;padding:16px 20px;display:grid;gap:2px;border:1px solid var(--line)}
+.all__list b{font-weight:500;color:var(--plum)}
+.all__list span{color:var(--ink-2);font-size:.95rem}
+
+/* Antes de empezar */
+.know{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:k}
+.know li{counter-increment:k;background:#fff;border-radius:var(--r);padding:26px 24px;border:1px solid var(--line);display:grid;align-content:start;gap:8px}
+.know li::before{content:counter(k,decimal-leading-zero);font:500 1.9rem/1 var(--f-serif);color:var(--mauve)}
+.know b{font:500 1.35rem/1.2 var(--f-serif);color:var(--plum)}
+.know span{color:var(--ink-2);font-size:.97rem}
+.know__more{text-align:center;margin:32px 0 0;color:var(--ink-2)}
+
+/* Precios: WhatsApp, packs y gift card */
+.calc__wa{display:block;text-align:center;margin-top:12px;font-size:.92rem;color:var(--mauve-d);cursor:pointer}
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:28px}
+.extra{background:var(--blush-2);border-radius:var(--r);padding:28px 28px 26px;border:1px solid var(--line)}
+.extra .eyebrow{margin-bottom:.5em}
+.extra p:not(.eyebrow){color:var(--ink-2)}
+
+/* Consejos de piel */
+.tips{margin-top:44px;background:#fff;border-radius:var(--r);padding:28px 30px;border:1px solid var(--line)}
+.tips ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tips li{display:grid;gap:4px;padding-left:16px;border-left:2px solid var(--blush)}
+.tips b{font-weight:500;color:var(--plum)}
+.tips span{color:var(--ink-2);font-size:.95rem}
+
+/* Turnos: WhatsApp al mismo nivel */
+.book__wa{margin-top:10px;background:#fff}
+
+/* Novedades */
+.news{background:var(--mauve-d);color:#F7E8EB;padding:64px 0}
+.news__in{display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:center}
+.news h2{color:#fff;margin-bottom:.3em}
+.news p:last-child{margin:0;color:#F3DDE1}
+.news__cta{display:flex;flex-direction:column;gap:12px}
+.btn--light{background:#fff;color:var(--plum)}
+.btn--light:hover{background:var(--blush-2)}
+.btn--line{border-color:rgba(255,255,255,.7);color:#fff}
+.btn--line:hover{background:rgba(255,255,255,.12)}
+
+/* Contacto */
+.info__sub{display:block;color:var(--ink-2);font-size:.9rem;margin-top:2px}
+.info a{word-break:break-word}
+
+@media (max-width:900px){
+  .all,.news__in{grid-template-columns:1fr}
+  .all{padding:30px 24px;margin-top:56px}
+  .know{grid-template-columns:1fr 1fr}
+  .tips ul{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .know,.extras{grid-template-columns:1fr}
+  .tips{padding:22px 20px}
+  .news{padding:52px 0}
+}
+
+/* Menú: con 7 links pasa a hamburguesa antes */
+.nav a{white-space:nowrap}
+@media (max-width:1180px){
+  .nav{position:fixed;inset:76px 0 auto 0;background:var(--cream);flex-direction:column;gap:0;padding:8px 20px 20px;border-bottom:1px solid var(--line);transform:translateY(-130%);transition:transform .3s;z-index:-1}
+  .nav.open{transform:none}
+  .nav a{padding:14px 0;border-bottom:1px solid var(--line);font-size:1.05rem}
+  .menu-btn{display:flex}
+  .header__in{gap:12px}
+}

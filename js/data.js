@@ -1,5 +1,5 @@
 /* =========================================================
-   VIRGINIA ADAMI · Datos de la página
+   ESTÉTICA V.A · Datos de la página
    Todo lo que se cambia desde el panel (admin.html) sale de acá.
    En la demo, los cambios del panel se guardan en el navegador (js/store.js).
    ========================================================= */
@@ -8,7 +8,9 @@ window.VA_DEFAULT = {
     wa: "5492920523672",
     waVisible: "2920 52-3672",
     direccion: "Dr. Baraja 227",
-    ciudad: "Viedma, Río Negro",
+    ciudad: "Viedma, Río Negro", // A CONFIRMAR: en su historia dice Carmen de Patagones
+    comoLlegar: "Entre 7 de Marzo y Alsina. Tocá timbre, es planta baja.",
+    email: "estetica.virginia.adami@gmail.com",
     instagram: "estetica_v.a",
     linkResena: "https://maps.google.com/?cid=5159012006389925065",
     googleUrl: "https://maps.google.com/?cid=5159012006389925065",
@@ -22,7 +24,7 @@ window.VA_DEFAULT = {
     { dias: "Sábados", horas: "9:00 a 14:00 h", d: [6] },
     { dias: "Domingos", horas: "Cerrado", d: [0] }
   ],
-  notaHorario: "Sábados con cita previa.",
+  notaHorario: "Los sábados también reservás online.",
   zonas: [
     { nombre: "Rostro", zonas: [{ n: "Rostro completo", p: 24000 }, { n: "Bozo y mentón", p: 19000 }] },
     { nombre: "Tronco", zonas: [{ n: "Axilas", p: 19000 }, { n: "Abdomen", p: 26000 }, { n: "Hombros", p: 18000 }, { n: "Espalda", p: 34000 }, { n: "Media espalda", p: 24000 }, { n: "Pecho", p: 28000 }] },
@@ -95,10 +97,14 @@ window.VA_DEFAULT = {
   ],
   // La pregunta de los descuentos se arma sola con los precios (no va acá)
   preguntas: [
-    { p: "¿Duele la depilación láser?", r: "La mayoría siente un leve calor o un pequeño pinchazo. El equipo tiene sistema de enfriamiento, así que es muy tolerable. En la primera consulta probamos juntas cómo lo sentís." },
-    { p: "¿Cuántas sesiones voy a necesitar?", r: "Depende de cada piel, del tipo de vello y de la zona. En la consulta evaluamos tu caso y te digo una cantidad aproximada." },
+    { p: "¿Duele la depilación láser?", r: "La mayoría siente un leve calor o un pequeño pinchazo. El equipo tiene sistema de enfriamiento, así que es muy tolerable. En la primera sesión probamos cómo lo sentís." },
+    { p: "¿Cuántas sesiones voy a necesitar?", r: "Depende de cada piel, del tipo de vello y de la zona. En la evaluación vemos tu caso y te digo una cantidad aproximada. Los resultados se notan desde la primera sesión." },
     { p: "¿Cada cuánto tengo que ir?", r: "Al principio las sesiones se espacian unas semanas, y después cada vez más, a medida que el vello va saliendo menos." },
+    { p: "¿Sirve para mi tipo de piel?", r: "Sí. El Crystal 3D Plus combina tres longitudes de onda, así que se adapta a distintos fototipos de piel y grosores de vello." },
+    { p: "¿Es también para hombres?", r: "Sí, la depilación láser es para todas las personas, desde los 14 años. La lista de precios es la misma para todos." },
+    { p: "Ya hice sesiones en otro centro, ¿puedo seguir acá?", r: "Sí. Contame en la evaluación cuántas sesiones hiciste y con qué equipo, y seguimos desde ahí." },
     { p: "¿Qué tengo que hacer antes de la sesión?", r: "Venir con la zona rasurada con maquinita (no con cera ni pinza), sin cremas ni perfumes, y evitar el sol fuerte los días previos." },
-    { p: "¿Se puede hacer en verano?", r: "Sí, con algunos cuidados: protector solar todos los días y evitar exponer la zona al sol justo antes y después de la sesión." }
+    { p: "¿Se puede hacer en verano?", r: "Sí, con algunos cuidados: protector solar todos los días y evitar exponer la zona al sol justo antes y después de la sesión." },
+    { p: "¿Qué pasa si cancelo tarde o falto?", r: "Podés cancelar o cambiar tu turno hasta 48 h antes, desde el link del recordatorio. Si cancelás después o faltás sin avisar, ese horario queda vacío y no se lo podemos dar a otra persona: te pido que me avises lo antes posible por WhatsApp." }
   ]
 };

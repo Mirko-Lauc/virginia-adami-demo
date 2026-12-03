@@ -1,5 +1,5 @@
 /* =========================================================
-   VIRGINIA ADAMI · CENTRO DE ESTÉTICA (DEMO)
+   ESTÉTICA V.A · VIRGINIA ADAMI
    Precios tomados de la lista de depilación láser.
    ========================================================= */
 (function () {
@@ -18,8 +18,9 @@
     { key: "laser2", nombre: "Depilación láser · 2 o 3 zonas", dur: "40 min", precio: pct(2) + "% a " + pct(3) + "% off", id: "e9398642-2b83-4a4d-be1c-51c7881666a3" },
     { key: "laser4", nombre: "Depilación láser · 4 zonas o más", dur: "60 min", precio: pct(4) + "% a " + pct(5) + "% off", id: "6cdaa356-5e7d-4661-9589-63157a81c116" },
     { key: "cristal", nombre: "Cristal Skin", dur: "60 min", precio: trat("cristal"), id: "71e8add8-8dd7-4659-b210-ba2aac3f802d" },
-    { key: "skincare", nombre: "Asesoramiento skin care", dur: "45 min", precio: trat("skincare"), id: "69fe0e82-e080-4222-862f-33787a9f1eec" },
-    { key: "consulta", nombre: "Consulta y evaluación", dur: "20 min", precio: trat("consulta"), id: "bad37119-fc1b-451e-a35c-fce1574a8703" }
+    // Estos dos no se reservan online: se piden por WhatsApp (respuesta del cuestionario)
+    { key: "skincare", online: false, nombre: "Asesoramiento skin care", dur: "45 min", precio: trat("skincare"), id: "69fe0e82-e080-4222-862f-33787a9f1eec" },
+    { key: "consulta", online: false, nombre: "Consulta y evaluación", dur: "20 min", precio: trat("consulta"), id: "bad37119-fc1b-451e-a35c-fce1574a8703" }
   ];
 
   // Preguntas: panel → Preguntas frecuentes. La de descuentos se arma sola con los precios.
@@ -31,6 +32,7 @@
     pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>',
     swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h13l-3.5-3.5M20 15H7l3.5 3.5"/></svg>',
+    mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>',
     ig: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>'
   };
 
@@ -90,6 +92,7 @@
     if (n && sub - d - c < sub) hint = (d + c > 0 ? "Ahorrás " + money(d + c) + ". " : "") + hint;
     $("#cHint").textContent = hint;
     $("#toBook").disabled = !n;
+    $("#toWa").href = waLink(n ? "Hola Virginia, quería consultar por estas zonas: " + elegidas.map(function (z) { return z.nombre; }).join(", ") + "." : "Hola Virginia, quería consultar por los precios de depilación láser.");
     return total;
   }
   $("#zones").addEventListener("change", calc);
@@ -106,7 +109,7 @@
   function bookUrl(t) { return AGENDA + (t && t.id ? "/?servicio=" + encodeURIComponent(t.id) : ""); }
   function openBook(t) { window.open(bookUrl(t), "_blank", "noopener"); }
 
-  $("#tlist").innerHTML = TURNOS.map(function (t) {
+  $("#tlist").innerHTML = TURNOS.filter(function (t) { return t.online !== false; }).map(function (t) {
     return '<li><a class="trow js-book" data-t="' + t.key + '"><span class="trow__name">' + t.nombre +
       '<small>' + t.dur + " · " + t.precio + '</small></span><span class="trow__go">Reservar</span></a></li>';
   }).join("");
@@ -122,7 +125,7 @@
   var RES = D.resenas.filter(function (r) { return r.visible !== false && (r.texto || "").trim(); });
   $("#reviews").innerHTML = RES.map(function (r) {
     return '<article class="review">' + estrellas(r.estrellas) + "<p>“" + esc(r.texto) + "”</p><small>" + esc(r.autor) + " · Google" + (r.fecha ? " · " + esc(r.fecha) : "") + "</small></article>";
-  }).join("") + '<article class="review review--cta"><p class="review__q">¿Ya te atendiste conmigo?</p><p>Contame cómo te fue. Tu reseña ayuda a otras chicas a encontrarme.</p>' +
+  }).join("") + '<article class="review review--cta"><p class="review__q">¿Ya te atendiste conmigo?</p><p>Contame cómo te fue. Tu reseña ayuda a otras personas a encontrarme.</p>' +
     '<a class="btn btn--primary btn--sm" target="_blank" rel="noopener" href="' + esc(L0.linkResena || L0.googleUrl) + '">Dejar mi reseña en Google</a></article>';
   $("#faq").innerHTML = FAQ.map(function (f, i) {
     return "<details" + (i === 0 ? " open" : "") + "><summary>" + f[0] + "</summary><p>" + f[1] + "</p></details>";
@@ -139,6 +142,9 @@
     if (k === "maxdesc") el.textContent = pct(5) + "%";
     if (k === "efectivo") el.textContent = D.efectivo + "%";
     if (k === "nota") el.textContent = D.notaHorario;
+    if (k === "llegar") { el.textContent = L.comoLlegar || ""; el.hidden = !L.comoLlegar; }
+    if (k === "email") { el.textContent = L.email || ""; el.href = "mailto:" + (L.email || ""); el.closest("li").hidden = !L.email; }
+    if (k === "ig-btn") el.href = "https://www.instagram.com/" + L.instagram.replace(/^@/, "") + "/";
   });
   if (!D.efectivo) { $("#cash").closest(".cash").hidden = true; }
 

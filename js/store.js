@@ -3,7 +3,7 @@
    En la versión final se guardan en un servidor y se ven para todas. */
 (function () {
   "use strict";
-  var KEY = "va_data_v1";
+  var KEY = "va_data_v2"; // v2: página final (textos y preguntas nuevas)
   var LISTAS = ["horarios", "zonas", "tratamientos", "promos", "cats", "productos", "pedidos", "solicitudes", "resenas", "preguntas"];
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 
