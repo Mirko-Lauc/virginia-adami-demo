@@ -24,5 +24,5 @@ Página hecha por Mirko Sistemas: depilación láser con calculadora de descuent
    - `ADMIN_PASS`: una contraseña nueva
    - `SESSION_SECRET`: 64 caracteres al azar
 
-   Guardarlos en Bitwarden.
+   Guardarlos fuera del repo.
 4. Volver a publicar, conectar su dominio y sacar el `noindex` de `index.html`.
