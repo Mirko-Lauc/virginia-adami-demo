@@ -5,4 +5,4 @@ compatibility_date = "2026-11-01"
 # Al crear el KV en Cloudflare, reemplazar el id por el real.
 [[kv_namespaces]]
 binding = "VA_KV"
-id = "REEMPLAZAR_POR_EL_ID_DEL_KV"
+id = "96064c07f3884d21b1192199365199f2"
