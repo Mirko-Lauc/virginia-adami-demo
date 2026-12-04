@@ -8,7 +8,7 @@ window.VA_DEFAULT = {
     wa: "5492920523672",
     waVisible: "2920 52-3672",
     direccion: "Dr. Baraja 227",
-    ciudad: "Viedma, Río Negro", // A CONFIRMAR: en su historia dice Carmen de Patagones
+    ciudad: "Carmen de Patagones, Buenos Aires",
     comoLlegar: "Entre 7 de Marzo y Alsina. Tocá timbre, es planta baja.",
     email: "estetica.virginia.adami@gmail.com",
     instagram: "estetica_v.a",
@@ -105,6 +105,6 @@ window.VA_DEFAULT = {
     { p: "Ya hice sesiones en otro centro, ¿puedo seguir acá?", r: "Sí. Contame en la evaluación cuántas sesiones hiciste y con qué equipo, y seguimos desde ahí." },
     { p: "¿Qué tengo que hacer antes de la sesión?", r: "Venir con la zona rasurada con maquinita (no con cera ni pinza), sin cremas ni perfumes, y evitar el sol fuerte los días previos." },
     { p: "¿Se puede hacer en verano?", r: "Sí, con algunos cuidados: protector solar todos los días y evitar exponer la zona al sol justo antes y después de la sesión." },
-    { p: "¿Qué pasa si cancelo tarde o falto?", r: "Podés cancelar o cambiar tu turno hasta 48 h antes, desde el link del recordatorio. Si cancelás después o faltás sin avisar, ese horario queda vacío y no se lo podemos dar a otra persona: te pido que me avises lo antes posible por WhatsApp." }
+    { p: "¿Qué pasa si cancelo tarde o falto?", r: "Podés cancelar o cambiar tu turno hasta 48 h antes, desde el link del recordatorio. Si faltás o cancelás fuera de ese tiempo, para reprogramar tu turno vas a tener que abonar la sesión antes. Así cuidamos la agenda y el tiempo de cada paciente." }
   ]
 };
