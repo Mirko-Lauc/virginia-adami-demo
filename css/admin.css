@@ -269,3 +269,4 @@ fieldset.field legend{font-weight:500;color:var(--ink);font-size:.9rem;margin-bo
 .icon-btn:disabled{opacity:.3;cursor:default}
 .icon-btn:disabled:hover{background:none}
 @media (max-width:860px){.frow{grid-template-columns:1fr}.frow__num{display:none}.frow__btns{justify-content:flex-end}.rfe{flex:1 1 140px}}
+.login__err{margin:0;padding:10px 12px;border-radius:10px;background:#FBE9EC;color:#8A2D3F;font-size:.9rem;font-weight:600}

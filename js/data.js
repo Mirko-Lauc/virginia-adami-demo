@@ -90,6 +90,8 @@ window.VA_DEFAULT = {
       items: [{ id: "agua-micelar", nombre: "Agua micelar", qty: 1, precio: 26000 }, { id: "gel-limpieza", nombre: "Gel de limpieza", qty: 1, precio: 28700 }] }
   ],
   solicitudes: [],
+  // Links de sus reels de Instagram (hasta 4 se ven en Novedades). Se cargan desde el panel.
+  reels: [],
   // Reseñas de su Perfil de Google (copiadas a mano desde Google Maps)
   resenas: [
     { id: "r1", autor: "Ivana A.", estrellas: 5, fecha: "Marzo 2026", visible: true, texto: "Excelente atención y confort!! El espacio es muy íntimo, las chicas son muy amables y dan seguridad." },

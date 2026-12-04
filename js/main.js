@@ -248,16 +248,29 @@
   // Al enviar, el pedido además queda anotado en el panel (Pedidos)
   $("#cartSend").addEventListener("click", function (e) {
     var ids = items(); if (!ids.length) { e.preventDefault(); return; }
-    var fresh = VA.load(), n = fresh.pedidos.length + 1;
-    fresh.pedidos.unshift({
-      id: "P-" + String(n).padStart(4, "0"), cliente: ($("#cartName").value || "").trim() || "Clienta de la web", tel: "", fecha: new Date().toISOString(), estado: "Nuevo",
-      items: ids.map(function (id) { var p = prod(id); return { id: id, nombre: p.nombre, qty: cartData[id], precio: p.precio || 0 }; })
-    });
-    VA.save(fresh);
+    var cliente = ($("#cartName").value || "").trim(), lista = ids.map(function (id) { var p = prod(id); return { id: id, nombre: p.nombre, qty: cartData[id], precio: p.precio || 0 }; });
+    if (VA.SERVER) {
+      // Con servidor el pedido queda anotado para el panel (aunque WhatsApp se abra en otra pestaña).
+      try { fetch("api/pedidos", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ cliente: cliente, items: lista }) }); } catch (x) {}
+    } else {
+      var fresh = VA.load(), n = fresh.pedidos.length + 1;
+      fresh.pedidos.unshift({ id: "P-" + String(n).padStart(4, "0"), cliente: cliente || "Clienta de la web", tel: "", fecha: new Date().toISOString(), estado: "Nuevo", items: lista });
+      VA.save(fresh);
+    }
     setTimeout(function () { cartData = {}; refresh(); openCart(false); toast("¡Listo! Te respondo por WhatsApp."); }, 400);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#cart").hidden) openCart(false); });
   renderFilter(); renderGrid(); renderCart();
+
+  // Reels de Instagram (panel → Datos y horarios). Solo se cargan cuando la sección está por verse.
+  var reels = (D.reels || []).map(function (u) { var m = /instagram\.com\/(reel|p)\/([\w-]+)/.exec(u); return m && [m[1], m[2]]; }).filter(Boolean).slice(0, 4);
+  if (reels.length) {
+    var box = $("#reels");
+    box.hidden = false;
+    box.innerHTML = reels.map(function (r) {
+      return '<iframe loading="lazy" title="Reel de Instagram de Estética V.A" src="https://www.instagram.com/' + r[0] + '/' + encodeURIComponent(r[1]) + '/embed" allowtransparency="true"></iframe>';
+    }).join("");
+  }
 
   calc();
 })();

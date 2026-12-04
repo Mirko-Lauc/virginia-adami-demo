@@ -475,6 +475,8 @@ p{margin:0 0 1em}
 .news h2{color:#fff;margin-bottom:.3em}
 .news p:last-child{margin:0;color:#F3DDE1}
 .news__cta{display:flex;flex-direction:column;gap:12px}
+.reels{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,300px));justify-content:center;gap:16px;margin-top:40px}
+.reels iframe{width:100%;aspect-ratio:9/15;border:0;border-radius:16px;background:#fff}
 .btn--light{background:#fff;color:var(--plum)}
 .btn--light:hover{background:var(--blush-2)}
 .btn--line{border-color:rgba(255,255,255,.7);color:#fff}

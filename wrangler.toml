@@ -1,0 +1,8 @@
+name = "estetica-va"
+pages_build_output_dir = "."
+compatibility_date = "2026-11-01"
+
+# Al crear el KV en Cloudflare, reemplazar el id por el real.
+[[kv_namespaces]]
+binding = "VA_KV"
+id = "REEMPLAZAR_POR_EL_ID_DEL_KV"

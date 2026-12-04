@@ -1,4 +1,4 @@
-/* Panel de Virginia Adami (demo: guarda en el navegador, ver js/store.js) */
+/* Panel de Estética V.A. Con servidor guarda en Cloudflare (functions/); en la demo, en el navegador (js/store.js). */
 (function () {
   "use strict";
   var D = VA.load(), esc = VA.esc, money = VA.pesos;
@@ -32,7 +32,14 @@
   };
   var WAI = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
   function I(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (P[n] || "") + "</svg>"; }
-  function save(msg) { if (VA.save(D)) toast(msg || "Guardado. Ya se ve en la página."); else toast("No hay más espacio. Probá con fotos más livianas."); }
+  var canUndo = false;
+  function save(msg) {
+    var r = VA.save(D);
+    if (!VA.SERVER) { if (r) toast(msg || "Guardado. Ya se ve en la página."); else toast("No hay más espacio. Probá con fotos más livianas."); return; }
+    toast("Guardando…");
+    r.then(function (j) { canUndo = !!j.canUndo; toast(msg || "Guardado. Ya se ve en la página."); },
+      function (e) { if (e.status === 401) salir(e.message); else toast(e.message); });
+  }
   function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2800); }
   function totalPedido(p) { return p.items.reduce(function (s, it) { return s + it.precio * it.qty; }, 0); }
   function cuando(iso) { try { return new Date(iso).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return iso; } }
@@ -41,9 +48,34 @@
 
   /* ---------- Ingreso ---------- */
   function enter() { $("login").hidden = true; $("app").hidden = false; go(location.hash.slice(1) || "inicio"); }
-  $("loginForm").addEventListener("submit", function (e) { e.preventDefault(); try { sessionStorage.setItem("va_in", "1"); } catch (x) {} enter(); });
+  // Con servidor: trae lo guardado y los pedidos antes de mostrar el panel.
+  function cargar() {
+    return Promise.all([VA.api("content"), VA.api("pedidos")]).then(function (r) {
+      D = VA.merge(JSON.parse(JSON.stringify(window.VA_DEFAULT)), r[0].content);
+      D.solicitudes = r[0].solicitudes || []; D.pedidos = r[1].pedidos || []; canUndo = !!r[0].canUndo;
+      // La primera vez guarda lo de data.js, así el servidor conoce los productos y sus precios (los pedidos los toman de ahí).
+      if (!r[0].content) return VA.save(D);
+    });
+  }
+  function loginErr(m) { $("lErr").textContent = m; $("lErr").hidden = !m; }
+  function salir(m) { $("app").hidden = true; $("login").hidden = false; loginErr(m || ""); }
+  if (VA.SERVER) {
+    $("lUser").value = ""; $("lPass").value = "";
+    $("lNote").textContent = "Si te olvidaste la contraseña, escribile a Mirko.";
+  }
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!VA.SERVER) { try { sessionStorage.setItem("va_in", "1"); } catch (x) {} enter(); return; }
+    var b = this.querySelector("button[type=submit]"); b.disabled = true; loginErr("");
+    VA.api("login", "POST", { user: $("lUser").value, pass: $("lPass").value })
+      .then(cargar).then(function () { $("lPass").value = ""; enter(); }, function (x) { loginErr(x.message); })
+      .then(function () { b.disabled = false; });
+  });
   $("logout").innerHTML = I("logout") + "<span>Salir</span>";
-  $("logout").addEventListener("click", function () { try { sessionStorage.removeItem("va_in"); } catch (x) {} location.hash = ""; location.reload(); });
+  $("logout").addEventListener("click", function () {
+    if (VA.SERVER) { VA.api("logout", "POST", {}).then(null, function () {}).then(function () { location.hash = ""; location.reload(); }); return; }
+    try { sessionStorage.removeItem("va_in"); } catch (x) {} location.hash = ""; location.reload();
+  });
   $("viewSite").innerHTML = I("eye") + "<span>Ver mi página</span>";
 
   /* ---------- Navegación ---------- */
@@ -240,7 +272,14 @@
         var s = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement("canvas");
         c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
         c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-        imgData = c.toDataURL("image/jpeg", 0.8); showImg(imgData);
+        if (!VA.SERVER) { imgData = c.toDataURL("image/jpeg", 0.8); showImg(imgData); return; }
+        // Con servidor la foto se sube y queda guardada con su dirección (api/img/...).
+        toast("Subiendo la foto…");
+        c.toBlob(function (blob) {
+          fetch("api/upload", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "image/jpeg", "X-VA": "1" }, body: blob })
+            .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "No se pudo subir la foto."); return j; }); })
+            .then(function (j) { imgData = j.url; showImg(imgData); toast("Foto lista. Tocá Guardar."); }, function (x) { toast(x.message || "No se pudo subir la foto."); });
+        }, "image/jpeg", 0.82);
       };
       im.src = fr.result;
     };
@@ -267,6 +306,12 @@
   /* ---------- Pedidos ---------- */
   var ESTADOS = ["Nuevo", "Preparando", "Listo para retirar", "Entregado"];
   R.pedidos = function () {
+    if (VA.SERVER && !R.pedidos.fresh) {
+      // Trae los pedidos nuevos que llegaron mientras el panel estaba abierto.
+      R.pedidos.fresh = true;
+      VA.api("pedidos").then(function (j) { D.pedidos = j.pedidos || []; if (view === "pedidos") go("pedidos"); else drawNav(); }, function () {});
+      setTimeout(function () { R.pedidos.fresh = false; }, 30000);
+    }
     if (!D.pedidos.length) {
       content.innerHTML = '<div class="panel empty-big">' + I("cart") + '<h3>Todavía no hay pedidos</h3><p>Cuando una clienta arma su pedido en la tienda y toca <b>Enviar pedido por WhatsApp</b>, te llega el mensaje y además queda anotado acá.</p><a class="btn btn--primary" href="index.html#tienda" target="_blank" rel="noopener">Probar un pedido</a></div>';
       return;
@@ -281,7 +326,12 @@
           (tel ? '<a class="btn btn--sm btn--soft" target="_blank" rel="noopener" href="https://wa.me/' + tel + "?text=" + encodeURIComponent(aviso) + '">' + WAI + "Avisar que está listo</a>" : "") +
           "<b>" + money(totalPedido(p)) + "</b></div></article>";
       }).join("") + "</div>";
-    content.querySelector(".orders").addEventListener("change", function (e) { var i = e.target.getAttribute("data-est"); if (i == null) return; D.pedidos[+i].estado = e.target.value; save("Estado actualizado"); drawNav(); });
+    content.querySelector(".orders").addEventListener("change", function (e) {
+      var i = e.target.getAttribute("data-est"); if (i == null) return;
+      var p = D.pedidos[+i]; p.estado = e.target.value; drawNav();
+      if (!VA.SERVER) { save("Estado actualizado"); return; }
+      VA.api("pedidos", "PUT", { id: p.id, estado: p.estado }).then(function () { toast("Estado actualizado"); }, function (x) { toast(x.message); });
+    });
   };
 
   /* ---------- Turnos (Agendame) ---------- */
@@ -426,8 +476,12 @@
         return '<div class="hrow"><input class="hd" data-i="' + i + '" value="' + esc(h.dias) + '" aria-label="Días"><input class="hh" data-i="' + i + '" value="' + esc(h.horas) + '" aria-label="Horario"></div>';
       }).join("") + "</div>" +
       '<label class="field"><span>Nota debajo de los horarios</span><input id="nota" value="' + esc(D.notaHorario) + '"></label></section>' +
+      '<section class="panel form-grid"><h3>Tus reels en la página</h3><p class="muted">Se ven en "Novedades", hasta 4. En Instagram abrí el reel, tocá Compartir → Copiar enlace y pegalo acá, uno por renglón.</p>' +
+      '<label class="field"><span>Links de los reels</span><textarea id="reels" rows="4" placeholder="https://www.instagram.com/reel/...">' + esc((D.reels || []).join("\n")) + "</textarea></label></section>" +
       '<div class="savebar"><span class="muted">Los cambios se ven en tu página apenas guardás.</span><button class="btn btn--primary" type="submit">Guardar cambios</button></div></form>' +
-      '<section class="panel danger"><h3>Volver a la demo original</h3><p class="muted">Borra los productos, precios, promos y pedidos que cambiaste en este navegador.</p><button class="btn btn--ghost" type="button" id="resetAll">Restablecer demo</button></section>';
+      (VA.SERVER
+        ? '<section class="panel"><h3>¿Te equivocaste?</h3><p class="muted">Vuelve tu página a como estaba antes del último cambio que guardaste. Si tocás de nuevo, lo rehace.</p><button class="btn btn--ghost" type="button" id="undo"' + (canUndo ? "" : " disabled") + ">Deshacer el último cambio</button></section>"
+        : '<section class="panel danger"><h3>Volver a la demo original</h3><p class="muted">Borra los productos, precios, promos y pedidos que cambiaste en este navegador.</p><button class="btn btn--ghost" type="button" id="resetAll">Restablecer demo</button></section>');
     $("dForm").addEventListener("submit", function (e) {
       e.preventDefault();
       this.querySelectorAll("[data-k]").forEach(function (i) { L[i.getAttribute("data-k")] = i.value.trim(); });
@@ -435,12 +489,24 @@
       this.querySelectorAll(".hd").forEach(function (i) { D.horarios[+i.dataset.i].dias = i.value.trim(); });
       this.querySelectorAll(".hh").forEach(function (i) { D.horarios[+i.dataset.i].horas = i.value.trim(); });
       D.notaHorario = $("nota").value.trim();
+      var links = $("reels").value.split(/\s+/).map(function (u) { return u.trim(); }).filter(Boolean);
+      var mal = links.filter(function (u) { return !/^https:\/\/(www\.)?instagram\.com\/(reel|p)\/[\w-]+/.test(u); });
+      if (mal.length) { $("reels").focus(); toast("Ese link no es de un reel: copialo desde Instagram con Compartir → Copiar enlace"); return; }
+      D.reels = links.slice(0, 4);
       save("Datos guardados. Ya se ven en tu página.");
     });
-    $("resetAll").addEventListener("click", function () { if (confirm("¿Restablecer la demo? Se pierden los cambios hechos en este navegador.")) { VA.reset(); D = VA.load(); toast("Demo restablecida"); go("inicio"); } });
+    if ($("resetAll")) $("resetAll").addEventListener("click", function () { if (confirm("¿Restablecer la demo? Se pierden los cambios hechos en este navegador.")) { VA.reset(); D = VA.load(); toast("Demo restablecida"); go("inicio"); } });
+    if ($("undo")) $("undo").addEventListener("click", function () {
+      if (!confirm("¿Volver tu página a como estaba antes del último cambio?")) return;
+      VA.api("undo", "POST", {}).then(cargar).then(function () { toast("Listo, volvió a como estaba."); go("datos"); }, function (x) { toast(x.message); });
+    });
   };
 
-  var logged = false;
-  try { logged = !!sessionStorage.getItem("va_in"); } catch (x) {}
-  if (logged) enter();
+  if (VA.SERVER) {
+    VA.api("me").then(function (j) { if (j.logged) return cargar().then(enter); }).then(null, function () {});
+  } else {
+    var logged = false;
+    try { logged = !!sessionStorage.getItem("va_in"); } catch (x) {}
+    if (logged) enter();
+  }
 })();
