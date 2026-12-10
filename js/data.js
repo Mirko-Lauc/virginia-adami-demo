@@ -24,7 +24,7 @@ window.VA_DEFAULT = {
     { dias: "Sábados", horas: "9:00 a 14:00 h", d: [6] },
     { dias: "Domingos", horas: "Cerrado", d: [0] }
   ],
-  notaHorario: "Los sábados también reservás online.",
+  notaHorario: "",
   zonas: [
     { nombre: "Rostro", zonas: [{ n: "Rostro completo", p: 24000 }, { n: "Bozo y mentón", p: 19000 }] },
     { nombre: "Tronco", zonas: [{ n: "Axilas", p: 19000 }, { n: "Abdomen", p: 26000 }, { n: "Hombros", p: 18000 }, { n: "Espalda", p: 34000 }, { n: "Media espalda", p: 24000 }, { n: "Pecho", p: 28000 }] },
@@ -81,7 +81,11 @@ window.VA_DEFAULT = {
       { id: "fps-luz-azul", img: "img/siluma/fps-luz-azul.jpg", visible: true, stock: true, nombre: "Protector solar FPS 50+ Luz Azul", tipo: "UVB/UVA · Rostro", cats: ["solar"], precio: 50300, txt: "Protege de los rayos UV y de la luz azul de las pantallas. Hipoalergénico." },
       { id: "fps-spray", img: "img/siluma/fps-spray.jpg", visible: true, stock: true, nombre: "Protector solar FPS 50+ Spray", tipo: "Spray resistente al agua · Rostro", cats: ["solar"], precio: 50700, txt: "Emulsión fluida en spray, práctica para reaplicar. Protege de los rayos UV y la luz azul." },
       { id: "crema-corporal", img: "img/siluma/crema-corporal.jpg", visible: true, stock: true, nombre: "Crema hidratante corporal", tipo: "Hidratante y emoliente · Cuerpo", cats: ["cuerpo", "cremas"], precio: 44100, txt: "Hidratación duradera y extrema suavidad para la piel del cuerpo. Sin parabenos ni fragancia." },
-      { id: "cera-labial", img: "img/siluma/cera-labial.jpg", visible: true, stock: true, nombre: "Cera labial reparadora", tipo: "Labios", cats: ["cuerpo"], precio: 23200, txt: "Ceras y mantecas vegetales que reparan, suavizan e hidratan los labios en forma duradera." }
+      { id: "cera-labial", img: "img/siluma/cera-labial.jpg", visible: true, stock: true, nombre: "Cera labial reparadora", tipo: "Labios", cats: ["cuerpo"], precio: 23200, txt: "Ceras y mantecas vegetales que reparan, suavizan e hidratan los labios en forma duradera." },
+      {"id": "retinol", "img": "img/siluma/sin-foto.jpg", "visible": true, "stock": true, "nombre": "Retinol", "tipo": "Renovador · Rostro", "cats": ["serums", "renovadores"], "precio": 51600, "txt": "Con retinol, la vitamina A que renueva la piel: mejora la textura y atenúa líneas finas y manchas."},
+      {"id": "retinal-plus", "img": "img/siluma/sin-foto.jpg", "visible": true, "stock": true, "nombre": "Retinal Plus", "tipo": "Renovador · Rostro", "cats": ["serums", "renovadores"], "precio": 54000, "txt": "Con retinal, una forma de vitamina A de acción más rápida: renueva la piel y mejora su firmeza y textura."},
+      {"id": "azelaic", "img": "img/siluma/sin-foto.jpg", "visible": true, "stock": true, "nombre": "Azelaic", "tipo": "Ácido azelaico · Rostro", "cats": ["especiales"], "precio": 58000, "txt": "Con ácido azelaico: ayuda con las rojeces, las manchas y las imperfecciones de la piel grasa o sensible."},
+      {"id": "serum-radiance", "img": "img/siluma/sin-foto.jpg", "visible": true, "stock": true, "nombre": "Serum Radiance", "tipo": "Serum iluminador · Rostro", "cats": ["serums"], "precio": 51600, "txt": "Serum iluminador para una piel más luminosa y un tono más parejo."}
     ],
   pedidos: [
     { id: "P-0002", cliente: "Carolina Ruiz", tel: "2920 000102", fecha: "2026-12-01T18:40:00", estado: "Nuevo",
@@ -91,7 +95,10 @@ window.VA_DEFAULT = {
   ],
   solicitudes: [],
   // Links de sus reels de Instagram (hasta 4 se ven en Novedades). Se cargan desde el panel.
-  reels: [],
+  reels: [
+    "https://www.instagram.com/reel/Dcn6rKXOj5d/",
+    "https://www.instagram.com/reel/Df5gw8PhSWZ/"
+  ],
   // Reseñas de su Perfil de Google (copiadas a mano desde Google Maps)
   resenas: [
     { id: "r1", autor: "Ivana A.", estrellas: 5, fecha: "Marzo 2026", visible: true, texto: "Excelente atención y confort!! El espacio es muy íntimo, las chicas son muy amables y dan seguridad." },
@@ -99,14 +106,15 @@ window.VA_DEFAULT = {
   ],
   // La pregunta de los descuentos se arma sola con los precios (no va acá)
   preguntas: [
-    { p: "¿Duele la depilación láser?", r: "La mayoría siente un leve calor o un pequeño pinchazo. El equipo tiene sistema de enfriamiento, así que es muy tolerable. En la primera sesión probamos cómo lo sentís." },
-    { p: "¿Cuántas sesiones voy a necesitar?", r: "Depende de cada piel, del tipo de vello y de la zona. En la evaluación vemos tu caso y te digo una cantidad aproximada. Los resultados se notan desde la primera sesión." },
-    { p: "¿Cada cuánto tengo que ir?", r: "Al principio las sesiones se espacian unas semanas, y después cada vez más, a medida que el vello va saliendo menos." },
-    { p: "¿Sirve para mi tipo de piel?", r: "Sí. El Crystal 3D Plus combina tres longitudes de onda, así que se adapta a distintos fototipos de piel y grosores de vello." },
-    { p: "¿Es también para hombres?", r: "Sí, la depilación láser es para todas las personas, desde los 14 años. La lista de precios es la misma para todos." },
-    { p: "Ya hice sesiones en otro centro, ¿puedo seguir acá?", r: "Sí. Contame en la evaluación cuántas sesiones hiciste y con qué equipo, y seguimos desde ahí." },
-    { p: "¿Qué tengo que hacer antes de la sesión?", r: "Venir con la zona rasurada con maquinita (no con cera ni pinza), sin cremas ni perfumes, y evitar el sol fuerte los días previos." },
-    { p: "¿Se puede hacer en verano?", r: "Sí, con algunos cuidados: protector solar todos los días y evitar exponer la zona al sol justo antes y después de la sesión." },
-    { p: "¿Qué pasa si cancelo tarde o falto?", r: "Podés cancelar o cambiar tu turno hasta 48 h antes, desde el link del recordatorio. Si faltás o cancelás fuera de ese tiempo, para reprogramar tu turno vas a tener que abonar la sesión antes. Así cuidamos la agenda y el tiempo de cada paciente." }
+    {"p": "¿Duele la depilación láser?", "r": "La mayoría siente un leve calor o pequeños pinchazos. El equipo tiene sistema de enfriamiento, así que es muy tolerable. En la primera sesión probamos cómo lo sentís."},
+    {"p": "¿Cuántas sesiones voy a necesitar?", "r": "Depende de cada piel, del tipo de vello y de la zona a tratar. En la evaluación vemos tu caso y te damos una cantidad aproximada. Es un tratamiento progresivo: los resultados se notan desde la primera sesión."},
+    {"p": "¿Cada cuánto tengo que ir?", "r": "Al comienzo, las sesiones se realizan cada 35 a 40 días. A medida que el vello va saliendo menos, los intervalos se alargan cada vez más. Acompañamos la evolución de cada caso y ajustamos el ritmo de las sesiones de forma personalizada."},
+    {"p": "¿Sirve para mi tipo de piel?", "r": "Sí. El Crystal 3D Plus combina tres longitudes de onda, así que se adapta a distintos fototipos de piel y grosores de vello."},
+    {"p": "¿Es también para hombres?", "r": "Sí, la depilación láser es para todas las personas, sin importar su género. Trabajamos con una única lista de precios y adaptamos el tratamiento a cada piel, a cada tipo de vello y a cada zona."},
+    {"p": "¿Sirve para el vello encarnado o la foliculitis?", "r": "Sí. Al trabajar sobre el folículo, el láser reduce el vello y con eso disminuyen los vellos encarnados y la irritación. Por eso es una opción ideal para quienes tienen foliculitis."},
+    {"p": "Ya hice sesiones en otro centro, ¿puedo seguir acá?", "r": "Sí. En la evaluación revisamos tu historial: las sesiones que ya hiciste, cómo respondió tu piel y cómo viene la evolución del vello. Con esa información armamos un plan para continuar de forma segura y a tu medida."},
+    {"p": "¿Qué tengo que hacer antes de la sesión?", "r": "Venir con la zona rasurada con maquinita (no con cera ni pinza), sin cremas ni perfumes."},
+    {"p": "¿Se puede hacer en verano?", "r": "Sí. Podés tomar sol, siempre con protección solar. Se puede trabajar sobre piel bronceada, pero no sobre piel enrojecida."},
+    {"p": "¿Qué pasa si cancelo tarde o falto?", "r": "Podés cancelar o cambiar tu turno hasta 48 h antes. Si faltás o cancelás fuera de ese tiempo, para reprogramar tu turno vas a tener que abonar la sesión antes. Así cuidamos la agenda y el tiempo de cada paciente."}
   ]
 };

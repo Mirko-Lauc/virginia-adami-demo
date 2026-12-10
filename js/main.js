@@ -141,7 +141,7 @@
     if (k === "ig") { el.textContent = "@" + L.instagram.replace(/^@/, ""); el.href = "https://www.instagram.com/" + L.instagram.replace(/^@/, "") + "/"; }
     if (k === "maxdesc") el.textContent = pct(5) + "%";
     if (k === "efectivo") el.textContent = D.efectivo + "%";
-    if (k === "nota") el.textContent = D.notaHorario;
+    if (k === "nota") { el.textContent = D.notaHorario || ""; el.hidden = !D.notaHorario; }
     if (k === "llegar") { el.textContent = L.comoLlegar || ""; el.hidden = !L.comoLlegar; }
     if (k === "email") { el.textContent = L.email || ""; el.href = "mailto:" + (L.email || ""); el.closest("li").hidden = !L.email; }
     if (k === "ig-btn") el.href = "https://www.instagram.com/" + L.instagram.replace(/^@/, "") + "/";
