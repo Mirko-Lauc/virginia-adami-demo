@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /cuestionario.html
+Disallow: /api/
+
+Sitemap: https://esteticavirginiaadami.com.ar/sitemap.xml
