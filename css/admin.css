@@ -277,3 +277,8 @@ fieldset.field legend{font-weight:500;color:var(--ink);font-size:.9rem;margin-bo
 .seg button small{color:var(--ink-2);margin-left:2px}
 .seg button.is-on{background:var(--mauve-d);color:#fff}
 .seg button.is-on small{color:#F3E3E6}
+
+/* Mi contraseña */
+#passForm{max-width:520px}
+.check{display:flex;gap:8px;align-items:center;font-size:.92rem;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--mauve-d,#8E5A63)}

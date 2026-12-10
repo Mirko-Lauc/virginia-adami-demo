@@ -28,6 +28,7 @@
     store: '<path d="M3 9l1.5-5h15L21 9M3 9v11h18V9M3 9h18M9 20v-6h6v6"/>',
     msg: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
     clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+    lock: '<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
     link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>'
   };
   var WAI = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
@@ -82,7 +83,8 @@
   var VIEWS = [
     ["inicio", "Inicio", "home"], ["promos", "Promociones", "tag"], ["precios", "Precios", "price"],
     ["tienda", "Tienda", "box"], ["pedidos", "Pedidos", "cart"], ["turnos", "Turnos", "cal"],
-    ["resenas", "Reseñas", "star"], ["preguntas", "Preguntas frecuentes", "msg"], ["datos", "Datos y horarios", "settings"]
+    ["resenas", "Reseñas", "star"], ["preguntas", "Preguntas frecuentes", "msg"], ["datos", "Datos y horarios", "settings"],
+    ["cuenta", "Mi contraseña", "lock"]
   ];
   function drawNav() {
     var nuevos = D.pedidos.filter(function (p) { return p.estado === "Nuevo"; }).length;
@@ -513,6 +515,42 @@
     if ($("undo")) $("undo").addEventListener("click", function () {
       if (!confirm("¿Volver tu página a como estaba antes del último cambio?")) return;
       VA.api("undo", "POST", {}).then(cargar).then(function () { toast("Listo, volvió a como estaba."); go("datos"); }, function (x) { toast(x.message); });
+    });
+  };
+
+  /* ---------- Mi contraseña ---------- */
+  R.cuenta = function () {
+    content.innerHTML =
+      '<form class="panel form-grid" id="passForm" autocomplete="on"><h3>Cambiar mi contraseña</h3>' +
+      '<p class="muted">Usá una que no uses en otro lado, de al menos 8 caracteres. Al cambiarla se cierra tu panel en los otros celulares o compus donde lo tengas abierto.</p>' +
+      '<input type="text" name="username" value="virginia" autocomplete="username" hidden>' +
+      '<label class="field"><span>Contraseña actual</span><input id="pwAct" type="password" autocomplete="current-password" required></label>' +
+      '<label class="field"><span>Contraseña nueva</span><input id="pwNew" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>' +
+      '<label class="field"><span>Repetí la nueva</span><input id="pwRep" type="password" autocomplete="new-password" minlength="8" maxlength="100" required></label>' +
+      '<label class="check"><input type="checkbox" id="pwVer"> Mostrar las contraseñas</label>' +
+      '<p class="login__err" id="pwErr" role="alert" hidden></p>' +
+      '<div><button class="btn btn--primary" type="submit">Guardar contraseña nueva</button></div></form>' +
+      '<section class="panel"><h3>¿Te la olvidaste?</h3><p class="muted">Escribile a Mirko y te la restablece.</p></section>';
+    function err(m) { $("pwErr").textContent = m; $("pwErr").hidden = !m; }
+    $("pwVer").addEventListener("change", function () {
+      var t = this.checked ? "text" : "password";
+      ["pwAct", "pwNew", "pwRep"].forEach(function (id) { $(id).type = t; });
+    });
+    $("passForm").addEventListener("submit", function (e) {
+      e.preventDefault(); err("");
+      var a = $("pwAct").value, n = $("pwNew").value, r = $("pwRep").value;
+      if (n.length < 8) { err("La nueva tiene que tener al menos 8 caracteres."); $("pwNew").focus(); return; }
+      if (n !== r) { err("Las dos contraseñas nuevas no coinciden."); $("pwRep").focus(); return; }
+      if (n === a) { err("La nueva tiene que ser distinta de la actual."); $("pwNew").focus(); return; }
+      if (!VA.SERVER) { toast("En la demo la contraseña no se cambia."); return; }
+      var b = this.querySelector("button[type=submit]"); b.disabled = true;
+      VA.api("password", "POST", { actual: a, nueva: n }).then(function () {
+        $("passForm").reset(); ["pwAct", "pwNew", "pwRep"].forEach(function (id) { $(id).type = "password"; });
+        toast("Listo, tu contraseña nueva ya quedó guardada.");
+      }, function (x) {
+        if (x.status === 401) { salir(x.message); return; }
+        err(x.message);
+      }).then(function () { b.disabled = false; });
     });
   };
 

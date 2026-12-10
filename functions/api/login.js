@@ -1,4 +1,4 @@
-import { json, safeEqual, checkConfig, sessionCookie, sameOrigin } from "../_lib.js";
+import { json, safeEqual, checkPass, checkConfig, sessionCookie, sameOrigin } from "../_lib.js";
 
 const MAX_TRIES = 8;          // intentos fallidos permitidos
 const WINDOW_SEC = 15 * 60;   // por cada 15 minutos
@@ -18,7 +18,7 @@ export async function onRequestPost({ request, env }) {
   const pass = String(body.pass || "").slice(0, 200);
 
   const okUser = await safeEqual(user.toLowerCase(), String(env.ADMIN_USER).toLowerCase());
-  const okPass = await safeEqual(pass, env.ADMIN_PASS);
+  const okPass = await checkPass(env, pass);
   if (!(okUser && okPass)) {
     await env.VA_KV.put(rlKey, String(tries + 1), { expirationTtl: WINDOW_SEC });
     return json({ error: "Usuario o contraseña incorrectos." }, 401);
