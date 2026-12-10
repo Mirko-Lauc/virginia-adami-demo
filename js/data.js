@@ -58,17 +58,22 @@ window.VA_DEFAULT = {
       { key: "solar", nombre: "Protección solar", desc: "FPS 50+ para todos los días, también en invierno y durante los tratamientos." },
       { key: "cuerpo", nombre: "Cuerpo y labios", desc: "Cuidado para el cuerpo y los labios." }
     ],
-  // Segunda línea de la tienda (cuerpo y accesorios). Mientras no haya productos propios, la vista de prueba muestra estos ejemplos.
-  catsOtros: [
-    { key: "todos", nombre: "Todos", desc: "Productos para el cuerpo y accesorios que tengo en el centro." },
-    { key: "corporal", nombre: "Línea corporal", desc: "Cremas y tratamientos para el cuidado del cuerpo." },
-    { key: "accesorios", nombre: "Esponjas y accesorios", desc: "Esponjas, vinchas y todo lo que suma a tu rutina." }
+  // Las dos líneas de la tienda. La segunda aparece en la página cuando tiene productos visibles.
+  lineas: [
+    { key: "siluma", nombre: "Siluma", sub: "Cosmética profesional para tu piel" },
+    { key: "otros", nombre: "Óleos y productos de beauty", sub: "Línea Urucum y beauty" }
   ],
+  catsOtros: [
+    { key: "todos", nombre: "Todos", desc: "Óleos de la línea Urucum y productos de beauty que tengo en el centro." },
+    { key: "urucum", nombre: "Línea Urucum", desc: "Los óleos y productos de la línea Urucum." },
+    { key: "beauty", nombre: "Beauty", desc: "Esponjas, accesorios y productos de beauty para tu rutina." }
+  ],
+  // Solo para la vista de prueba (?tienda=a) mientras la segunda línea no tenga productos propios.
   ejemplosOtros: [
-    { id: "ej-crema-corporal", linea: "otros", img: "img/otros/ejemplo-corporal.jpg", visible: true, stock: true, nombre: "Crema corporal (ejemplo)", tipo: "Línea corporal", cats: ["corporal"], precio: 0, txt: "Acá va el nombre, la foto y la descripción de cada producto de la línea nueva." },
-    { id: "ej-exfoliante", linea: "otros", img: "img/otros/ejemplo-corporal.jpg", visible: true, stock: true, nombre: "Exfoliante corporal (ejemplo)", tipo: "Línea corporal", cats: ["corporal"], precio: 0, txt: "Los productos los cargás vos desde el panel, con su foto, precio y stock." },
-    { id: "ej-esponja", linea: "otros", img: "img/otros/ejemplo-accesorio.jpg", visible: true, stock: true, nombre: "Esponja facial (ejemplo)", tipo: "Accesorios", cats: ["accesorios"], precio: 0, txt: "Ejemplo de accesorio. Si no ponés precio, dice «Consultar precio»." },
-    { id: "ej-vincha", linea: "otros", img: "img/otros/ejemplo-accesorio.jpg", visible: true, stock: true, nombre: "Vincha de skincare (ejemplo)", tipo: "Accesorios", cats: ["accesorios"], precio: 0, txt: "Ejemplo de accesorio para la rutina en casa." }
+    { id: "ej-oleo-1", linea: "otros", img: "img/otros/ejemplo-urucum.jpg", visible: true, stock: true, nombre: "Óleo Urucum (ejemplo)", tipo: "Línea Urucum", cats: ["urucum"], precio: 0, txt: "Acá va el nombre, la foto y la descripción de cada producto de la línea nueva." },
+    { id: "ej-oleo-2", linea: "otros", img: "img/otros/ejemplo-urucum.jpg", visible: true, stock: true, nombre: "Óleo corporal Urucum (ejemplo)", tipo: "Línea Urucum", cats: ["urucum"], precio: 0, txt: "Los productos los cargás vos desde el panel, con su foto, precio y stock." },
+    { id: "ej-beauty-1", linea: "otros", img: "img/otros/ejemplo-beauty.jpg", visible: true, stock: true, nombre: "Esponja (ejemplo)", tipo: "Beauty", cats: ["beauty"], precio: 0, txt: "Ejemplo de producto de beauty. Si no ponés precio, dice «Consultar precio»." },
+    { id: "ej-beauty-2", linea: "otros", img: "img/otros/ejemplo-beauty.jpg", visible: true, stock: true, nombre: "Accesorio de beauty (ejemplo)", tipo: "Beauty", cats: ["beauty"], precio: 0, txt: "Ejemplo de producto de beauty para tu rutina en casa." }
   ],
       productos: [
       { id: "agua-micelar", img: "img/siluma/agua-micelar.jpg", visible: true, stock: true, nombre: "Agua micelar", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 26000, txt: "Limpia y desmaquilla en un solo paso, con aceite de almendras. Apta para todo tipo de piel, incluso sensible." },

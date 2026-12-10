@@ -167,10 +167,10 @@
 
   /* ---------- Tienda Siluma (productos, fotos y precios: panel → Tienda Siluma) ---------- */
   var CATS = D.cats;
-  // Vista de prueba de la segunda tienda: ?tienda=a (una tienda con dos líneas) o ?tienda=b (dos tiendas separadas)
-  var MODO = (location.search.match(/[?&]tienda=([ab])/) || [])[1] || "";
-  var linea = function (p) { return p.linea || "siluma"; };
-  if (MODO && !D.productos.some(function (p) { return linea(p) === "otros"; })) D.productos = D.productos.concat(D.ejemplosOtros || []);
+  // Dos líneas: Siluma y "otros" (óleos y beauty). ?tienda=a muestra productos de ejemplo mientras la segunda línea esté vacía.
+  var DEMO = /[?&]tienda=a\b/.test(location.search);
+  var linea = function (p) { return p.linea === "otros" ? "otros" : "siluma"; };
+  if (DEMO && !D.productos.some(function (p) { return linea(p) === "otros"; })) D.productos = D.productos.concat(D.ejemplosOtros || []);
   var PRODUCTOS = D.productos.filter(function (p) { return p.visible !== false; });
   function prodImg(p) {
     return '<img src="' + esc(p.img) + '" alt="' + esc(p.nombre) + (linea(p) === "siluma" ? " de Siluma" : "") + '" loading="lazy" width="640" height="800">';
@@ -273,16 +273,14 @@
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#cart").hidden) openCart(false); });
   var tSiluma = crearTienda($("#tienda"), "siluma");
-  if (MODO) {
-    $("#demoNote").hidden = false;
-    $("#demoNote").innerHTML = MODO === "a"
-      ? "<b>Vista de prueba · Opción A:</b> una sola tienda con dos líneas. Tocá «Cuerpo y accesorios» para ver la otra línea. Los productos de esa línea son de ejemplo. <a href=\"?tienda=b#tienda\">Ver la opción B</a>"
-      : "<b>Vista de prueba · Opción B:</b> dos tiendas separadas. Esta es la de Siluma y más abajo está la de cuerpo y accesorios, con productos de ejemplo. El pedido es uno solo. <a href=\"?tienda=a#tienda\">Ver la opción A</a>";
-  }
-  if (MODO === "a") {
+  var LIN = D.lineas || [];
+  if (PRODUCTOS.some(function (p) { return linea(p) === "otros"; }) && LIN.length > 1) {
+    $("#shopLines").innerHTML = LIN.map(function (l, i) {
+      return '<button type="button" class="shop-line' + (i ? "" : " is-on") + '" data-l="' + l.key + '" aria-pressed="' + !i + '"><b>' + esc(l.nombre) + "</b><small>" + esc(l.sub || "") + "</small></button>";
+    }).join("");
     $("#shopLines").hidden = false;
     $("#shopEyebrow").textContent = "Mi tienda";
-    $("#shopLead").textContent = "Productos Siluma para tu piel y una línea para el cuerpo y accesorios. Armá tu pedido, te lo confirmo por WhatsApp y lo retirás en el gabinete.";
+    $("#shopLead").textContent = "Productos Siluma para tu piel, " + LIN[1].nombre.charAt(0).toLowerCase() + LIN[1].nombre.slice(1) + ". Armá tu pedido, te lo confirmo por WhatsApp y lo retirás en el gabinete.";
     $("#shopLines").addEventListener("click", function (e) {
       var b = e.target.closest("[data-l]"); if (!b) return;
       tSiluma.lin = b.dataset.l; tSiluma.cat = "todos";
@@ -290,12 +288,7 @@
       $("#shopKit").hidden = tSiluma.lin !== "siluma";
       renderFilter(tSiluma); renderGrid(tSiluma);
     });
-  }
-  if (MODO === "b") {
-    $("#tienda-cuerpo").hidden = false;
-    $("#navCuerpo").hidden = false;
-    $('#nav a[href="#tienda"]').textContent = "Siluma";
-    crearTienda($("#tienda-cuerpo"), "otros");
+    if (DEMO) { $("#demoNote").hidden = false; $("#demoNote").innerHTML = "<b>Vista de prueba:</b> tocá «" + esc(LIN[1].nombre) + "» para ver la segunda línea. Los productos que aparecen ahí son de ejemplo: los reales los cargás desde tu panel."; }
   }
   tiendas.forEach(function (t) { renderFilter(t); renderGrid(t); });
   renderCart();

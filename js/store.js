@@ -5,7 +5,7 @@
   "use strict";
   var KEY = "va_data_v2"; // v2: página final (textos y preguntas nuevas)
   var SERVER = typeof window.VA_SAVED !== "undefined";
-  var LISTAS = ["horarios", "zonas", "tratamientos", "promos", "cats", "productos", "pedidos", "solicitudes", "resenas", "preguntas", "reels"];
+  var LISTAS = ["horarios", "zonas", "tratamientos", "promos", "cats", "catsOtros", "productos", "pedidos", "solicitudes", "resenas", "preguntas", "reels"];
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
 
   function merge(d, s) {

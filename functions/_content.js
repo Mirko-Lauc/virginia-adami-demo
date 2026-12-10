@@ -25,8 +25,9 @@ const LISTS = {
   promos: (p) => ({ id: str(p.id, 40), titulo: str(p.titulo, 160), texto: str(p.texto, 400), etiqueta: str(p.etiqueta, 40),
     hasta: DATE_RE.test(String(p.hasta || "")) ? p.hasta : "", activa: !!p.activa }),
   cats: (c) => ({ key: str(c.key, 40), nombre: str(c.nombre, 80), desc: str(c.desc, 300) }),
+  catsOtros: (c) => ({ key: str(c.key, 40), nombre: str(c.nombre, 80), desc: str(c.desc, 300) }),
   productos: (p) => ({ id: str(p.id, 60), img: img(p.img), visible: p.visible !== false, stock: p.stock !== false, nombre: str(p.nombre, 120),
-    tipo: str(p.tipo, 120), cats: strs(p.cats, 20), precio: price(p.precio), txt: str(p.txt, 800) }),
+    tipo: str(p.tipo, 120), cats: strs(p.cats, 20), precio: price(p.precio), txt: str(p.txt, 800), linea: p.linea === "otros" ? "otros" : "siluma" }),
   resenas: (r) => ({ id: str(r.id, 40), autor: str(r.autor, 80), estrellas: int(r.estrellas, 1, 5), fecha: str(r.fecha, 40), visible: r.visible !== false, texto: str(r.texto, 1200) }),
   preguntas: (q) => ({ p: str(q.p, 300), r: str(q.r, 2000) }),
   reels: (u) => {
