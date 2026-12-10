@@ -58,6 +58,18 @@ window.VA_DEFAULT = {
       { key: "solar", nombre: "Protección solar", desc: "FPS 50+ para todos los días, también en invierno y durante los tratamientos." },
       { key: "cuerpo", nombre: "Cuerpo y labios", desc: "Cuidado para el cuerpo y los labios." }
     ],
+  // Segunda línea de la tienda (cuerpo y accesorios). Mientras no haya productos propios, la vista de prueba muestra estos ejemplos.
+  catsOtros: [
+    { key: "todos", nombre: "Todos", desc: "Productos para el cuerpo y accesorios que tengo en el centro." },
+    { key: "corporal", nombre: "Línea corporal", desc: "Cremas y tratamientos para el cuidado del cuerpo." },
+    { key: "accesorios", nombre: "Esponjas y accesorios", desc: "Esponjas, vinchas y todo lo que suma a tu rutina." }
+  ],
+  ejemplosOtros: [
+    { id: "ej-crema-corporal", linea: "otros", img: "img/otros/ejemplo-corporal.jpg", visible: true, stock: true, nombre: "Crema corporal (ejemplo)", tipo: "Línea corporal", cats: ["corporal"], precio: 0, txt: "Acá va el nombre, la foto y la descripción de cada producto de la línea nueva." },
+    { id: "ej-exfoliante", linea: "otros", img: "img/otros/ejemplo-corporal.jpg", visible: true, stock: true, nombre: "Exfoliante corporal (ejemplo)", tipo: "Línea corporal", cats: ["corporal"], precio: 0, txt: "Los productos los cargás vos desde el panel, con su foto, precio y stock." },
+    { id: "ej-esponja", linea: "otros", img: "img/otros/ejemplo-accesorio.jpg", visible: true, stock: true, nombre: "Esponja facial (ejemplo)", tipo: "Accesorios", cats: ["accesorios"], precio: 0, txt: "Ejemplo de accesorio. Si no ponés precio, dice «Consultar precio»." },
+    { id: "ej-vincha", linea: "otros", img: "img/otros/ejemplo-accesorio.jpg", visible: true, stock: true, nombre: "Vincha de skincare (ejemplo)", tipo: "Accesorios", cats: ["accesorios"], precio: 0, txt: "Ejemplo de accesorio para la rutina en casa." }
+  ],
       productos: [
       { id: "agua-micelar", img: "img/siluma/agua-micelar.jpg", visible: true, stock: true, nombre: "Agua micelar", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 26000, txt: "Limpia y desmaquilla en un solo paso, con aceite de almendras. Apta para todo tipo de piel, incluso sensible." },
       { id: "leche-limpieza", img: "img/siluma/leche-limpieza.jpg", visible: true, stock: true, nombre: "Leche de limpieza", tipo: "Limpieza · Rostro", cats: ["limpieza"], precio: 26800, txt: "Emulsión cremosa que retira impurezas sin frotar ni resecar. Para piel normal, seca o sensibilizada." },

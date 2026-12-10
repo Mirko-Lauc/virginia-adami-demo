@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500&family=Didact+Gothic&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/styles.css?v=17">
+  <link rel="stylesheet" href="css/styles.css?v=18">
   <link rel="canonical" href="https://mirko-lauc.github.io/virginia-adami-demo/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_AR">
@@ -57,6 +57,7 @@
         <a href="#precios">Precios</a>
         <a href="#piel">Cuidado de la piel</a>
         <a href="#tienda">Tienda</a>
+        <a href="#tienda-cuerpo" id="navCuerpo" hidden>Cuerpo</a>
         <a href="#preguntas">Preguntas</a>
         <a href="#contacto">Contacto</a>
       </nav>
@@ -313,17 +314,36 @@
     <section class="section section--blush" id="tienda">
       <div class="wrap">
         <div class="head">
-          <p class="eyebrow">Tienda Siluma</p>
+          <p class="eyebrow" id="shopEyebrow">Tienda Siluma</p>
           <h2>Tu rutina, también en casa</h2>
-          <p>Siluma Cosmética Profesional es la marca que uso en el gabinete. Armá tu pedido, te lo confirmo por WhatsApp y lo retirás en el gabinete.</p>
+          <p id="shopLead">Siluma Cosmética Profesional es la marca que uso en el gabinete. Armá tu pedido, te lo confirmo por WhatsApp y lo retirás en el gabinete.</p>
+        </div>
+        <div class="demo-note" id="demoNote" hidden></div>
+        <div class="shop-lines" id="shopLines" role="group" aria-label="Elegir línea de productos" hidden>
+          <button type="button" class="shop-line is-on" data-l="siluma" aria-pressed="true"><b>Siluma</b><small>Cosmética profesional para tu piel</small></button>
+          <button type="button" class="shop-line" data-l="otros" aria-pressed="false"><b>Cuerpo y accesorios</b><small>Línea corporal, esponjas y más</small></button>
         </div>
         <div class="shop-filter" id="shopFilter" role="group" aria-label="Filtrar productos por necesidad"></div>
         <p class="shop-desc" id="shopDesc"></p>
         <div class="shop-grid" id="shopGrid"></div>
-        <div class="shop-help">
+        <div class="shop-help" id="shopKit">
           <div><b>¿No sabés cuál va con tu piel?</b> Te armo un kit con tu rutina completa. Pagás al retirar: efectivo, transferencia, Mercado Pago o tarjeta.</div>
           <a class="btn btn--ghost btn--sm js-wa" data-msg="Hola Virginia, quería que me armes un kit Siluma para mi piel.">Armame un kit</a>
         </div>
+      </div>
+    </section>
+
+    <!-- SEGUNDA TIENDA (opción B de la vista de prueba) -->
+    <section class="section" id="tienda-cuerpo" hidden>
+      <div class="wrap">
+        <div class="head">
+          <p class="eyebrow">Cuerpo y accesorios</p>
+          <h2>Para cuidarte de pies a cabeza</h2>
+          <p>Mi línea corporal, esponjas y accesorios. Sumalos al mismo pedido que tus productos Siluma: te lo confirmo por WhatsApp y lo retirás en el gabinete.</p>
+        </div>
+        <div class="shop-filter" role="group" aria-label="Filtrar productos de cuerpo y accesorios"></div>
+        <p class="shop-desc"></p>
+        <div class="shop-grid"></div>
       </div>
     </section>
 
@@ -424,8 +444,8 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="api/datos"><\/script>');</script>
-  <script src="js/data.js?v=15"></script>
+  <script src="js/data.js?v=16"></script>
   <script src="js/store.js?v=13"></script>
-  <script src="js/main.js?v=13"></script>
+  <script src="js/main.js?v=14"></script>
 </body>
 </html>

@@ -167,33 +167,48 @@
 
   /* ---------- Tienda Siluma (productos, fotos y precios: panel → Tienda Siluma) ---------- */
   var CATS = D.cats;
+  // Vista de prueba de la segunda tienda: ?tienda=a (una tienda con dos líneas) o ?tienda=b (dos tiendas separadas)
+  var MODO = (location.search.match(/[?&]tienda=([ab])/) || [])[1] || "";
+  var linea = function (p) { return p.linea || "siluma"; };
+  if (MODO && !D.productos.some(function (p) { return linea(p) === "otros"; })) D.productos = D.productos.concat(D.ejemplosOtros || []);
   var PRODUCTOS = D.productos.filter(function (p) { return p.visible !== false; });
   function prodImg(p) {
-    return '<img src="' + esc(p.img) + '" alt="' + esc(p.nombre) + ' de Siluma" loading="lazy" width="640" height="800">';
+    return '<img src="' + esc(p.img) + '" alt="' + esc(p.nombre) + (linea(p) === "siluma" ? " de Siluma" : "") + '" loading="lazy" width="640" height="800">';
   }
   var pesos = VA.pesos;
   var prod = function (id) { return PRODUCTOS.filter(function (p) { return p.id === id && p.stock !== false; })[0]; };
   var cartData = {};
   try { cartData = JSON.parse(localStorage.getItem("va-pedido") || "{}"); } catch (e) { cartData = {}; }
-  var catActual = "todos";
+  var tiendas = [];
+  function crearTienda(sec, lin) {
+    var t = { lin: lin, cat: "todos", filter: sec.querySelector(".shop-filter"), grid: sec.querySelector(".shop-grid"), desc: sec.querySelector(".shop-desc") };
+    t.filter.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-c]"); if (!b) return;
+      t.cat = b.dataset.c; renderFilter(t); renderGrid(t);
+    });
+    tiendas.push(t); return t;
+  }
+  function catsDe(t) { return t.lin === "otros" ? (D.catsOtros || []) : CATS; }
+  function deTienda(t) { return PRODUCTOS.filter(function (p) { return linea(p) === t.lin; }); }
 
   function qtyHtml(id) {
     return '<span class="qty"><button type="button" data-dec="' + id + '" aria-label="Quitar uno">−</button><span>' + cartData[id] +
       '</span><button type="button" data-add="' + id + '" aria-label="Sumar uno">+</button></span>';
   }
   function enCat(p, k) { return k === "todos" || (p.cats || []).indexOf(k) > -1; }
-  function renderFilter() {
-    $("#shopFilter").innerHTML = CATS.map(function (c) {
-      var n = PRODUCTOS.filter(function (p) { return enCat(p, c.key); }).length;
+  function renderFilter(t) {
+    var lista = deTienda(t), cats = catsDe(t);
+    t.filter.innerHTML = cats.map(function (c) {
+      var n = lista.filter(function (p) { return enCat(p, c.key); }).length;
       if (!n && c.key !== "todos") return "";
-      return '<button type="button" class="chip' + (c.key === catActual ? " is-on" : "") + '" data-c="' + c.key + '" aria-pressed="' + (c.key === catActual) + '">' + esc(c.nombre) + " <small>" + n + "</small></button>";
+      return '<button type="button" class="chip' + (c.key === t.cat ? " is-on" : "") + '" data-c="' + c.key + '" aria-pressed="' + (c.key === t.cat) + '">' + esc(c.nombre) + " <small>" + n + "</small></button>";
     }).join("");
-    var cat = CATS.filter(function (c) { return c.key === catActual; })[0];
-    $("#shopDesc").textContent = cat ? cat.desc : "";
+    var cat = cats.filter(function (c) { return c.key === t.cat; })[0];
+    t.desc.textContent = cat ? cat.desc : "";
   }
-  function renderGrid() {
-    var lista = PRODUCTOS.filter(function (p) { return enCat(p, catActual); });
-    $("#shopGrid").innerHTML = lista.map(function (p) {
+  function renderGrid(t) {
+    var lista = deTienda(t).filter(function (p) { return enCat(p, t.cat); });
+    t.grid.innerHTML = lista.map(function (p) {
       var sin = p.stock === false;
       return '<article class="prod' + (sin ? " is-out" : "") + '"><div class="prod__img">' + prodImg(p) + (sin ? '<span class="prod__out">Sin stock</span>' : "") + '</div><div class="prod__body">' +
         '<p class="prod__type">' + esc(p.tipo) + "</p><h3>" + esc(p.nombre) + "</h3><p>" + esc(p.txt) + "</p>" +
@@ -208,7 +223,8 @@
   var pedido = { total: 0, sinPrecio: false };
   function cartMsg() {
     var ids = items(), nombre = ($("#cartName").value || "").trim();
-    return "Hola Virginia" + (nombre ? ", soy " + nombre : "") + ". Quiero hacer este pedido de Siluma:\n" + ids.map(function (id) { var p = prod(id); return "• " + cartData[id] + " x " + p.nombre + (p.precio ? " (" + pesos(p.precio * cartData[id]) + ")" : ""); }).join("\n") +
+    var soloSiluma = ids.every(function (id) { return linea(prod(id)) === "siluma"; });
+    return "Hola Virginia" + (nombre ? ", soy " + nombre : "") + ". Quiero hacer este pedido" + (soloSiluma ? " de Siluma" : "") + ":\n" + ids.map(function (id) { var p = prod(id); return "• " + cartData[id] + " x " + p.nombre + (p.precio ? " (" + pesos(p.precio * cartData[id]) + ")" : ""); }).join("\n") +
       (pedido.sinPrecio ? "" : "\nTotal: " + pesos(pedido.total)) + "\n¿Me confirmás si está disponible y cuándo lo puedo retirar?";
   }
   function renderCart() {
@@ -225,19 +241,15 @@
     $("#cartSend").href = waLink(cartMsg());
     $("#cartSend").classList.toggle("is-off", !count);
   }
-  function refresh() { save(); renderGrid(); renderCart(); }
+  function refresh() { save(); tiendas.forEach(renderGrid); renderCart(); }
   function openCart(on) { $("#cart").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; if (on) $(".cart__x").focus(); }
 
-  $("#shopFilter").addEventListener("click", function (e) {
-    var b = e.target.closest("[data-c]"); if (!b) return;
-    catActual = b.dataset.c; renderFilter(); renderGrid();
-  });
   document.addEventListener("click", function (e) {
     var a = e.target.closest("[data-add]"), d = e.target.closest("[data-dec]");
     if (a) {
       var id = a.dataset.add, nuevo = !cartData[id];
       cartData[id] = (cartData[id] || 0) + 1; refresh();
-      if (nuevo && a.closest("#shopGrid")) toast("Agregaste " + prod(id).nombre + " a tu pedido");
+      if (nuevo && a.closest(".shop-grid")) toast("Agregaste " + prod(id).nombre + " a tu pedido");
     }
     if (d) { var k = d.dataset.dec; cartData[k] = Math.max(0, (cartData[k] || 0) - 1); if (!cartData[k]) delete cartData[k]; refresh(); }
     if (e.target.closest("[data-close]")) openCart(false);
@@ -260,7 +272,33 @@
     setTimeout(function () { cartData = {}; refresh(); openCart(false); toast("¡Listo! Te respondo por WhatsApp."); }, 400);
   });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#cart").hidden) openCart(false); });
-  renderFilter(); renderGrid(); renderCart();
+  var tSiluma = crearTienda($("#tienda"), "siluma");
+  if (MODO) {
+    $("#demoNote").hidden = false;
+    $("#demoNote").innerHTML = MODO === "a"
+      ? "<b>Vista de prueba · Opción A:</b> una sola tienda con dos líneas. Tocá «Cuerpo y accesorios» para ver la otra línea. Los productos de esa línea son de ejemplo. <a href=\"?tienda=b#tienda\">Ver la opción B</a>"
+      : "<b>Vista de prueba · Opción B:</b> dos tiendas separadas. Esta es la de Siluma y más abajo está la de cuerpo y accesorios, con productos de ejemplo. El pedido es uno solo. <a href=\"?tienda=a#tienda\">Ver la opción A</a>";
+  }
+  if (MODO === "a") {
+    $("#shopLines").hidden = false;
+    $("#shopEyebrow").textContent = "Mi tienda";
+    $("#shopLead").textContent = "Productos Siluma para tu piel y una línea para el cuerpo y accesorios. Armá tu pedido, te lo confirmo por WhatsApp y lo retirás en el gabinete.";
+    $("#shopLines").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-l]"); if (!b) return;
+      tSiluma.lin = b.dataset.l; tSiluma.cat = "todos";
+      $$("#shopLines [data-l]").forEach(function (x) { x.classList.toggle("is-on", x === b); x.setAttribute("aria-pressed", x === b); });
+      $("#shopKit").hidden = tSiluma.lin !== "siluma";
+      renderFilter(tSiluma); renderGrid(tSiluma);
+    });
+  }
+  if (MODO === "b") {
+    $("#tienda-cuerpo").hidden = false;
+    $("#navCuerpo").hidden = false;
+    $('#nav a[href="#tienda"]').textContent = "Siluma";
+    crearTienda($("#tienda-cuerpo"), "otros");
+  }
+  tiendas.forEach(function (t) { renderFilter(t); renderGrid(t); });
+  renderCart();
 
   // Reels de Instagram (panel → Datos y horarios). Solo se cargan cuando la sección está por verse.
   var reels = (D.reels || []).map(function (u) { var m = /instagram\.com\/(reel|p)\/([\w-]+)/.exec(u); return m && [m[1], m[2]]; }).filter(Boolean).slice(0, 4);
