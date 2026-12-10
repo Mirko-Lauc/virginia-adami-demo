@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=13">
-  <link rel="stylesheet" href="css/admin.css?v=12">
+  <link rel="stylesheet" href="css/admin.css?v=13">
 </head>
 <body class="admin">
   <!-- INGRESO -->
@@ -68,6 +68,7 @@
             <label class="field"><span>Precio</span><div class="money-in"><b>$</b><input id="pPrice" type="number" inputmode="numeric" min="0" step="100" placeholder="26000"></div><small>Vacío = "Consultar precio"</small></label>
           </div>
           <label class="field"><span>Descripción</span><textarea id="pDesc" rows="3" maxlength="240" placeholder="Para qué sirve y para qué tipo de piel"></textarea></label>
+          <label class="field"><span>Línea</span><select id="pLinea"></select></label>
           <fieldset class="field cats-pick"><legend>Categorías</legend><div id="pCats"></div></fieldset>
           <div class="toggles">
             <label class="tgl"><input type="checkbox" id="pStock" checked><span></span>Hay stock</label>
@@ -110,8 +111,8 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="api/datos"><\/script>');</script>
-  <script src="js/data.js?v=15"></script>
-  <script src="js/store.js?v=12"></script>
-  <script src="js/admin.js?v=12"></script>
+  <script src="js/data.js?v=17"></script>
+  <script src="js/store.js?v=14"></script>
+  <script src="js/admin.js?v=13"></script>
 </body>
 </html>

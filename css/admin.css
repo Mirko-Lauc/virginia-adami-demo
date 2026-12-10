@@ -270,3 +270,10 @@ fieldset.field legend{font-weight:500;color:var(--ink);font-size:.9rem;margin-bo
 .icon-btn:disabled:hover{background:none}
 @media (max-width:860px){.frow{grid-template-columns:1fr}.frow__num{display:none}.frow__btns{justify-content:flex-end}.rfe{flex:1 1 140px}}
 .login__err{margin:0;padding:10px 12px;border-radius:10px;background:#FBE9EC;color:#8A2D3F;font-size:.9rem;font-weight:600}
+
+/* Líneas de la tienda */
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;margin:0 0 14px;padding:4px;background:var(--white);border:1.5px solid var(--line);border-radius:999px}
+.seg button{border:0;background:none;padding:9px 16px;border-radius:999px;font:500 .95rem var(--f-sans);color:var(--plum);cursor:pointer}
+.seg button small{color:var(--ink-2);margin-left:2px}
+.seg button.is-on{background:var(--mauve-d);color:#fff}
+.seg button.is-on small{color:#F3E3E6}

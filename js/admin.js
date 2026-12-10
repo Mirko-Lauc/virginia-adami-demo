@@ -81,7 +81,7 @@
   /* ---------- Navegación ---------- */
   var VIEWS = [
     ["inicio", "Inicio", "home"], ["promos", "Promociones", "tag"], ["precios", "Precios", "price"],
-    ["tienda", "Tienda Siluma", "box"], ["pedidos", "Pedidos", "cart"], ["turnos", "Turnos", "cal"],
+    ["tienda", "Tienda", "box"], ["pedidos", "Pedidos", "cart"], ["turnos", "Turnos", "cal"],
     ["resenas", "Reseñas", "star"], ["preguntas", "Preguntas frecuentes", "msg"], ["datos", "Datos y horarios", "settings"]
   ];
   function drawNav() {
@@ -107,14 +107,14 @@
     var promos = D.promos.filter(VA.promoVigente).length;
     var zonas = D.zonas.reduce(function (s, g) { return s + g.zonas.length; }, 0);
     content.innerHTML =
-      '<div class="hello"><div><h2>¡Hola, Virginia! <span class="hand">qué lindo verte</span></h2><p>Desde acá cambiás tus precios y promociones, cargás productos de Siluma y ves los pedidos que llegan por la página. Lo que guardás se ve en tu página al instante.</p></div>' +
+      '<div class="hello"><div><h2>¡Hola, Virginia! <span class="hand">qué lindo verte</span></h2><p>Desde acá cambiás tus precios y promociones, cargás los productos de tu tienda y ves los pedidos que llegan por la página. Lo que guardás se ve en tu página al instante.</p></div>' +
       '<a class="btn btn--primary" href="#promos">' + I("plus") + "Nueva promo</a></div>" +
       '<div class="kpis">' +
       kpi("cart", nuevos.length, "pedidos nuevos", D.pedidos.length + " en total", "pedidos") +
       kpi("tag", promos, "promos en la página", D.local.aviso ? "Con aviso arriba" : "Sin aviso arriba", "promos") +
       kpi("box", vis, "productos en la tienda", sinStock ? sinStock + " sin stock" : "Todos con stock", "tienda") +
       kpi("price", zonas, "zonas de láser", "Descuento hasta " + D.descuentos[5] + "%", "precios") + "</div>" +
-      '<div class="cols2"><section class="panel"><div class="panel__head"><h3>Últimos pedidos de Siluma</h3><a href="#pedidos" class="link-arrow">Ver todos</a></div>' +
+      '<div class="cols2"><section class="panel"><div class="panel__head"><h3>Últimos pedidos de la tienda</h3><a href="#pedidos" class="link-arrow">Ver todos</a></div>' +
       (D.pedidos.length ? '<ul class="mini">' + D.pedidos.slice(0, 4).map(function (p) {
         return "<li><div><b>" + esc(p.cliente) + "</b><small>" + p.items.length + (p.items.length === 1 ? " producto · " : " productos · ") + cuando(p.fecha) + '</small></div><span class="pill pill--' + slug(p.estado) + '">' + esc(p.estado) + "</span><b>" + money(totalPedido(p)) + "</b></li>";
       }).join("") + "</ul>" : '<div class="empty-sm">' + I("cart") + "<p>Todavía no llegaron pedidos.</p></div>") + "</section>" +
@@ -210,22 +210,30 @@
   };
 
   /* ---------- Tienda Siluma ---------- */
-  var pf = { q: "", cat: "todas" };
-  var catName = function (k) { var c = D.cats.filter(function (c) { return c.key === k; })[0]; return c ? c.nombre : k; };
+  var pf = { q: "", cat: "todas", lin: "siluma" };
+  var linea = function (p) { return p.linea === "otros" ? "otros" : "siluma"; };
+  var catsDe = function (l) { return (l === "otros" ? D.catsOtros || [] : D.cats).filter(function (c) { return c.key !== "todos"; }); };
+  var LIN = D.lineas || [{ key: "siluma", nombre: "Siluma" }, { key: "otros", nombre: "Otros productos" }];
+  var catName = function (k) { var c = D.cats.concat(D.catsOtros || []).filter(function (c) { return c.key === k; })[0]; return c ? c.nombre : k; };
   function byId(id) { return D.productos.filter(function (p) { return p.id === id; })[0]; }
   R.tienda = function () {
     $("topActions").innerHTML = '<button class="btn btn--primary" id="newP">' + I("plus") + "Nuevo producto</button>";
     $("newP").addEventListener("click", function () { openForm(); });
-    content.innerHTML = '<div class="filters"><label class="search"><span class="sr">Buscar</span><input type="search" id="pq" placeholder="Buscar producto" value="' + esc(pf.q) + '"></label>' +
+    content.innerHTML = '<div class="seg" id="plin" role="group" aria-label="Línea de productos">' + LIN.map(function (l) {
+        var n = D.productos.filter(function (p) { return linea(p) === l.key; }).length;
+        return '<button type="button" data-lin="' + l.key + '" aria-pressed="' + (pf.lin === l.key) + '"' + (pf.lin === l.key ? ' class="is-on"' : "") + ">" + esc(l.nombre) + " <small>" + n + "</small></button>";
+      }).join("") + "</div>" +
+      '<div class="filters"><label class="search"><span class="sr">Buscar</span><input type="search" id="pq" placeholder="Buscar producto" value="' + esc(pf.q) + '"></label>' +
       '<label class="select"><span class="sr">Categoría</span><select id="pcat"><option value="todas">Todas las categorías</option>' +
-      D.cats.filter(function (c) { return c.key !== "todos"; }).map(function (c) { return '<option value="' + c.key + '"' + (pf.cat === c.key ? " selected" : "") + ">" + esc(c.nombre) + "</option>"; }).join("") + "</select></label></div>" +
+      catsDe(pf.lin).map(function (c) { return '<option value="' + c.key + '"' + (pf.cat === c.key ? " selected" : "") + ">" + esc(c.nombre) + "</option>"; }).join("") + "</select></label></div>" +
       '<div class="plist" id="plist"></div>';
     $("pq").addEventListener("input", function () { pf.q = this.value; list(); });
     $("pcat").addEventListener("change", function () { pf.cat = this.value; list(); });
+    $("plin").addEventListener("click", function (e) { var b = e.target.closest("[data-lin]"); if (!b) return; pf.lin = b.getAttribute("data-lin"); pf.cat = "todas"; R.tienda(); });
     list();
     function list() {
       var q = pf.q.trim().toLowerCase();
-      var arr = D.productos.filter(function (p) { return (pf.cat === "todas" || (p.cats || []).indexOf(pf.cat) > -1) && (!q || p.nombre.toLowerCase().indexOf(q) > -1); });
+      var arr = D.productos.filter(function (p) { return linea(p) === pf.lin && (pf.cat === "todas" || (p.cats || []).indexOf(pf.cat) > -1) && (!q || p.nombre.toLowerCase().indexOf(q) > -1); });
       $("plist").innerHTML = arr.length ? arr.map(function (p) {
         return '<article class="prow' + (p.visible === false ? " is-hidden" : "") + '"><img src="' + esc(p.img) + '" alt="" width="64" height="64" loading="lazy">' +
           '<div class="prow__txt"><b>' + esc(p.nombre) + "</b><small>" + (p.cats || []).map(catName).join(", ") + (p.visible === false ? " · Oculto" : "") + "</small></div>" +
@@ -249,12 +257,18 @@
     $("pName").value = editing ? editing.nombre : ""; $("pTipo").value = editing ? editing.tipo || "" : "";
     $("pPrice").value = editing && editing.precio ? editing.precio : ""; $("pDesc").value = editing ? editing.txt || "" : "";
     var sel = editing ? editing.cats || [] : (pf.cat !== "todas" ? [pf.cat] : []);
-    $("pCats").innerHTML = D.cats.filter(function (c) { return c.key !== "todos"; }).map(function (c) {
-      return '<label class="chk"><input type="checkbox" value="' + c.key + '"' + (sel.indexOf(c.key) > -1 ? " checked" : "") + "><span>" + esc(c.nombre) + "</span></label>";
-    }).join("");
+    $("pLinea").innerHTML = LIN.map(function (l) { return '<option value="' + l.key + '">' + esc(l.nombre) + "</option>"; }).join("");
+    $("pLinea").value = editing ? linea(editing) : pf.lin;
+    pintarCats(sel);
     $("pStock").checked = editing ? editing.stock !== false : true; $("pVis").checked = editing ? editing.visible !== false : true;
     $("pDelete").hidden = !editing; showImg(imgData); pm.showModal(); setTimeout(function () { $("pName").focus(); }, 50);
   }
+  function pintarCats(sel) {
+    $("pCats").innerHTML = catsDe($("pLinea").value).map(function (c) {
+      return '<label class="chk"><input type="checkbox" value="' + c.key + '"' + (sel.indexOf(c.key) > -1 ? " checked" : "") + "><span>" + esc(c.nombre) + "</span></label>";
+    }).join("");
+  }
+  $("pLinea").addEventListener("change", function () { pintarCats([]); });
   function showImg(src) { $("pPreview").hidden = !src; $("dropEmpty").hidden = !!src; if (src) $("pPreview").src = src; }
   ["pClose", "pCancel"].forEach(function (b) { $(b).addEventListener("click", function () { pm.close(); }); });
   $("pPick").addEventListener("click", function () { $("pFile").click(); });
@@ -293,7 +307,7 @@
     if (!imgData) { toast("Subí una foto del producto"); return; }
     if (!cats.length) { toast("Elegí al menos una categoría"); return; }
     var p = editing || { id: "p" + Date.now() };
-    Object.assign(p, { nombre: name, tipo: $("pTipo").value.trim(), precio: price > 0 ? price : null, txt: $("pDesc").value.trim(), img: imgData, cats: cats, stock: $("pStock").checked, visible: $("pVis").checked });
+    Object.assign(p, { nombre: name, tipo: $("pTipo").value.trim(), precio: price > 0 ? price : null, txt: $("pDesc").value.trim(), img: imgData, cats: cats, stock: $("pStock").checked, visible: $("pVis").checked, linea: $("pLinea").value === "otros" ? "otros" : "siluma" });
     if (!editing) D.productos.unshift(p);
     pm.close(); save(editing ? "Producto actualizado. Ya se ve en la tienda." : "Producto cargado. Ya se ve en la tienda.");
     if (view === "tienda") R.tienda(); else go("tienda");
@@ -318,7 +332,7 @@
     }
     content.innerHTML = '<div class="note">' + I("cart") + "<p>Cada pedido de la tienda te llega por WhatsApp y además queda acá. Cambiá el estado a medida que lo preparás.</p></div>" +
       '<div class="orders">' + D.pedidos.map(function (p, i) {
-        var tel = telWa(p.tel), aviso = "¡Hola " + p.cliente.split(" ")[0] + "! Tu pedido de Siluma ya está listo para retirar en " + D.local.direccion + ". ¡Te espero!";
+        var tel = telWa(p.tel), aviso = "¡Hola " + p.cliente.split(" ")[0] + "! Tu pedido ya está listo para retirar en " + D.local.direccion + ". ¡Te espero!";
         return '<article class="order panel"><div class="order__head"><div><b>' + esc(p.cliente) + "</b><small>Pedido " + esc(p.id) + " · " + cuando(p.fecha) + "</small></div>" +
           '<label class="select"><span class="sr">Estado</span><select data-est="' + i + '">' + ESTADOS.map(function (e) { return "<option" + (e === p.estado ? " selected" : "") + ">" + e + "</option>"; }).join("") + "</select></label></div>" +
           '<ul class="order__items">' + p.items.map(function (it) { return "<li><span>" + it.qty + " × " + esc(it.nombre) + "</span><span>" + (it.precio ? money(it.precio * it.qty) : "Consultar") + "</span></li>"; }).join("") + "</ul>" +
