@@ -100,22 +100,62 @@
   $("#toBook").addEventListener("click", function () {
     var n = elegidas.length;
     var t = turno(n >= 4 ? "laser4" : n >= 2 ? "laser2" : "laser1");
+    if (MODO === "whatsapp") {
+      var total = calc();
+      window.open(waLink("Hola Virginia, quería pedir un turno de depilación láser para estas zonas: " + elegidas.map(function (z) { return z.nombre; }).join(", ") +
+        ". Según la calculadora de la página son " + money(total) + " por sesión" + ($("#cash").checked ? " pagando en efectivo" : "") + "."), "_blank", "noopener");
+      toast("Te abrimos WhatsApp con tus zonas. Virginia te responde para coordinar el día.");
+      return;
+    }
     openBook(t);
     toast("Abrimos tu reserva: " + t.nombre + ". Las zonas se confirman en el gabinete.");
   });
 
-  /* ---------- Turnos online (Agendame) ---------- */
+  /* ---------- Turnos ----------
+     Panel → Datos y horarios → "¿Cómo reservan tus clientas?":
+     "whatsapp" (por ahora): cada botón abre su WhatsApp con el tratamiento ya escrito.
+     "reservo": los botones abren su Reservo.
+     "agendame": como estaba, abre su Agendame con el tratamiento elegido (TURNOS de arriba). */
+  var MODO = D.local.turnosModo === "reservo" && D.local.reservo ? "reservo" : D.local.turnosModo === "agendame" ? "agendame" : "whatsapp";
+  if (MODO === "whatsapp") $("#toBook").textContent = "Pedir turno con estas zonas";
   function turno(k) { return TURNOS.filter(function (t) { return t.key === k; })[0]; }
-  function bookUrl(t) { return AGENDA + (t && t.id ? "/?servicio=" + encodeURIComponent(t.id) : ""); }
+  function bookUrl(t) {
+    if (MODO === "whatsapp") return waLink(t ? "Hola Virginia, quería pedir un turno para " + t.nombre.replace(" · ", " (") + (t.nombre.indexOf(" · ") > -1 ? ")" : "") + "." : "Hola Virginia, quería pedir un turno.");
+    if (MODO === "reservo") return D.local.reservo;
+    return AGENDA + (t && t.id ? "/?servicio=" + encodeURIComponent(t.id) : "");
+  }
   function openBook(t) { window.open(bookUrl(t), "_blank", "noopener"); }
 
-  $("#tlist").innerHTML = TURNOS.filter(function (t) { return t.online !== false; }).map(function (t) {
+  // Por WhatsApp se pueden pedir todos los tratamientos; online, los que están en la agenda.
+  $("#tlist").innerHTML = TURNOS.filter(function (t) { return MODO === "whatsapp" || t.online !== false; }).map(function (t) {
     return '<li><a class="trow js-book" data-t="' + t.key + '"><span class="trow__name">' + t.nombre +
-      '<small>' + t.dur + " · " + t.precio + '</small></span><span class="trow__go">Reservar</span></a></li>';
+      '<small>' + t.dur + " · " + t.precio + '</small></span><span class="trow__go">' + (MODO === "whatsapp" ? "Pedir turno" : "Reservar") + "</span></a></li>";
   }).join("");
   $$(".js-book").forEach(function (a) {
     a.href = bookUrl(turno(a.dataset.t)); a.target = "_blank"; a.rel = "noopener";
   });
+  if (MODO !== "agendame") {
+    var bk = $("#turnos");
+    $(".book__txt .eyebrow", bk).textContent = MODO === "whatsapp" ? "Turnos" : "Turnos online";
+    $(".book__txt h2", bk).textContent = MODO === "whatsapp" ? "Pedí tu turno por WhatsApp" : "Reservá tu turno online";
+    $(".book__txt > p:not(.eyebrow)", bk).textContent = MODO === "whatsapp"
+      ? "Elegí el tratamiento y se abre mi WhatsApp con el mensaje listo. Te respondo yo y coordinamos el día y horario que te quede cómodo."
+      : "Elegís el tratamiento, el día y el horario entre los que están libres.";
+    $(".wa-preview", bk).hidden = true;
+    var perks = $(".perks", bk);
+    if (MODO === "whatsapp") {
+      perks.innerHTML = [["wa", "Te respondo yo", "Atención personal, sin vueltas."], ["cal", "Día y horario a tu medida", "Coordinamos según mis horarios de atención."], ["swap", "Cambios fáciles", "Si no podés venir, avisame con 48 h."]].map(function (x) {
+        return '<li><span class="ico ico--sm">' + ICONS[x[0]] + "</span><div><b>" + x[1] + "</b>" + x[2] + "</div></li>";
+      }).join("");
+      var todos = $(".book__card > .js-book", bk);
+      todos.textContent = "Pedí tu turno por WhatsApp";
+      todos.href = waLink("Hola Virginia, quería pedir un turno.");
+      $(".book__wa", bk).hidden = true;
+      $(".book__alt", bk).hidden = true;
+    } else {
+      perks.hidden = true;
+    }
+  }
 
   /* ---------- Reseñas y preguntas ---------- */
   // Reseñas de Google: panel → Reseñas

@@ -120,8 +120,8 @@
       (D.pedidos.length ? '<ul class="mini">' + D.pedidos.slice(0, 4).map(function (p) {
         return "<li><div><b>" + esc(p.cliente) + "</b><small>" + p.items.length + (p.items.length === 1 ? " producto · " : " productos · ") + cuando(p.fecha) + '</small></div><span class="pill pill--' + slug(p.estado) + '">' + esc(p.estado) + "</span><b>" + money(totalPedido(p)) + "</b></li>";
       }).join("") + "</ul>" : '<div class="empty-sm">' + I("cart") + "<p>Todavía no llegaron pedidos.</p></div>") + "</section>" +
-      '<section class="panel panel--cta"><span class="panel__ico">' + I("cal") + "</span><h3>Tus turnos</h3><p>La agenda, las clientas, los recordatorios por WhatsApp y quién vino o faltó están en tu Agendame.</p>" +
-      '<a class="btn btn--light" href="' + AGENDA + '/login" target="_blank" rel="noopener">Abrir mi agenda</a></section></div>';
+      '<section class="panel panel--cta"><span class="panel__ico">' + I("cal") + "</span><h3>Tus turnos</h3><p>" + (modoTurnos() === "agendame" ? "La agenda, las clientas, los recordatorios por WhatsApp y quién vino o faltó están en tu Agendame." : "Hoy tus clientas piden turno " + (modoTurnos() === "reservo" ? "con tu Reservo" : "por tu WhatsApp") + ". Lo cambiás cuando quieras desde Turnos.") + "</p>" +
+      '<a class="btn btn--light" href="#turnos">Ver turnos</a></section></div>';
   };
   function kpi(ic, n, label, sub, href) { return '<a class="kpi" href="#' + href + '"><span class="kpi__ico">' + I(ic) + "</span><b>" + n + "</b><span>" + label + "</span><small>" + sub + "</small></a>"; }
 
@@ -351,17 +351,49 @@
   };
 
   /* ---------- Turnos (Agendame) ---------- */
+  function modoTurnos() { var m = D.local.turnosModo; return m === "reservo" || m === "agendame" ? m : "whatsapp"; }
   R.turnos = function () {
-    content.innerHTML = '<div class="cols2 cols2--eq">' +
-      '<section class="panel panel--cta"><span class="panel__ico">' + I("cal") + "</span><h3>Tu agenda está en Agendame</h3><p>Ahí ves los turnos del día, tus clientas con su historial, los recordatorios para mandar por WhatsApp y quién vino o faltó. Cada botón \"Reservar\" de tu página abre tu Agendame con el tratamiento ya elegido.</p>" +
+    var m = modoTurnos(), L = D.local;
+    var waTurno = "https://wa.me/" + L.wa + "?text=" + encodeURIComponent("Hola Virginia, quería pedir un turno.");
+    var linkTurno = m === "whatsapp" ? waTurno : m === "reservo" ? L.reservo : AGENDA;
+    var op = function (v, t, d) {
+      return '<label class="modo' + (m === v ? " is-on" : "") + '"><input type="radio" name="modo" value="' + v + '"' + (m === v ? " checked" : "") + "><span><b>" + t + "</b><small>" + d + "</small></span></label>";
+    };
+    content.innerHTML =
+      '<form class="panel form-grid" id="modoForm"><h3>¿Cómo reservan tus clientas?</h3><p class="muted">Es lo que pasa cuando alguien toca "Reservar" o "Pedir turno" en tu página. Lo podés cambiar cuando quieras: la página se acomoda sola.</p>' +
+      '<div class="modos">' +
+      op("whatsapp", "Por WhatsApp", "Se abre tu WhatsApp con el tratamiento (y las zonas de la calculadora) ya escritos. Vos coordinás el día.") +
+      op("reservo", "Con Reservo", "Los botones abren tu página de reservas de Reservo.") +
+      op("agendame", "Con Agendame", "Eligen día y horario solas y les llegan los recordatorios. Tu agenda ya está armada y esperándote.") + "</div>" +
+      '<label class="field" id="reservoF"' + (m === "reservo" ? "" : " hidden") + '><span>Tu link de Reservo</span><input id="reservoUrl" type="url" value="' + esc(L.reservo) + '"></label>' +
+      '<div><button class="btn btn--primary" type="submit">Guardar</button></div></form>' +
+      '<div class="cols2 cols2--eq">' +
+      (m === "agendame"
+        ? '<section class="panel panel--cta"><span class="panel__ico">' + I("cal") + "</span><h3>Tu agenda está en Agendame</h3><p>Ahí ves los turnos del día, tus clientas con su historial, los recordatorios para mandar por WhatsApp y quién vino o faltó. Cada botón \"Reservar\" de tu página abre tu Agendame con el tratamiento ya elegido.</p>"
+        : '<section class="panel panel--cta"><span class="panel__ico">' + I("cal") + "</span><h3>Agendame, en pausa</h3><p>Tus tratamientos, horarios y fichas siguen guardados. Si querés, andá anotando ahí los turnos que te piden, para practicar: tus clientas no lo ven. Cuando te sientas segura, elegí \"Con Agendame\" arriba.</p>") +
       '<a class="btn btn--light" href="' + AGENDA + '/login" target="_blank" rel="noopener">Abrir mi agenda</a></section>' +
       '<section class="panel"><h3>Links para compartir</h3><p class="muted">Ponelos en tu Instagram, en el estado de WhatsApp o en tu Perfil de Google.</p>' +
-      linkRow("Tu página", location.href.replace(/admin\.html.*$/, "")) + linkRow("Sacar turno online", AGENDA) +
+      linkRow("Tu página", location.href.replace(/admin(\.html)?.*$/, "")) + linkRow(m === "whatsapp" ? "Pedir turno por WhatsApp" : "Sacar turno online", linkTurno) +
       '<p class="muted small">Horarios y tratamientos de la agenda se cambian dentro de Agendame (Ajustes).</p></section></div>';
+    $("modoForm").addEventListener("change", function (e) {
+      if (e.target.name !== "modo") return;
+      this.querySelectorAll(".modo").forEach(function (l) { l.classList.toggle("is-on", l.querySelector("input").checked); });
+      $("reservoF").hidden = e.target.value !== "reservo";
+    });
+    $("modoForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var v = this.querySelector("input[name=modo]:checked").value, url = $("reservoUrl").value.trim();
+      if (v === "reservo" && !/^https:\/\/\S+$/.test(url)) { $("reservoUrl").focus(); toast("Pegá tu link de Reservo completo, empezando con https://"); return; }
+      if (url) D.local.reservo = url;
+      D.local.turnosModo = v;
+      save(v === "whatsapp" ? "Listo: los turnos de tu página van a tu WhatsApp." : v === "reservo" ? "Listo: los turnos de tu página van a tu Reservo." : "Listo: los turnos de tu página van a tu Agendame.");
+      go("turnos");
+    });
   };
   content.addEventListener("click", function (e) { var b = e.target.closest("[data-copy]"); if (b) copiar(b.getAttribute("data-copy")); });
-  function linkRow(label, url) { return '<div class="linkrow"><div><b>' + label + "</b><small>" + esc(url.replace(/^https?:\/\//, "")) + '</small></div><button class="btn btn--sm btn--ghost" type="button" data-copy="' + esc(url) + '">' + I("copy") + "Copiar</button></div>"; }
+  function linkRow(label, url) { return '<div class="linkrow"><div><b>' + label + "</b><small>" + esc(String(url || "").replace(/^https?:\/\//, "")) + '</small></div><button class="btn btn--sm btn--ghost" type="button" data-copy="' + esc(url) + '">' + I("copy") + "Copiar</button></div>"; }
   function copiar(t) { (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function () { toast("Link copiado"); }, function () { prompt("Copiá el link:", t); }); }
+
 
   /* ---------- Reseñas de Google que se ven en la página ---------- */
   function starSel(n, i) { return '<label class="select select--sm"><span class="sr">Estrellas</span><select class="rst" data-i="' + i + '">' + [5, 4, 3, 2, 1].map(function (s) { return '<option value="' + s + '"' + (s == n ? " selected" : "") + ">" + "★★★★★".slice(0, s) + "</option>"; }).join("") + "</select></label>"; }
@@ -487,7 +519,7 @@
       '<div class="row2">' + f("waVisible", "WhatsApp (como se muestra)", "") + f("wa", "WhatsApp (para los botones)", "Con 549 adelante, sin espacios. Ej.: 5492920523672") + "</div>" +
       '<div class="row2">' + f("direccion", "Dirección", "") + f("instagram", "Instagram", "Sin la @") + "</div>" +
       f("linkResena", "Link para dejar reseña en Google", "Lo sacás de tu Perfil de Google → Pedir reseñas → Compartir.", "url") + "</section>" +
-      '<section class="panel form-grid"><h3>Horarios de atención</h3><p class="muted">Se ven en la sección de turnos y en contacto. Los horarios para sacar turno se cambian en Agendame.</p>' +
+      '<section class="panel form-grid"><h3>Horarios de atención</h3><p class="muted">Se ven en la sección de turnos y en contacto.</p>' +
       '<div id="hrows">' + D.horarios.map(function (h, i) {
         return '<div class="hrow"><input class="hd" data-i="' + i + '" value="' + esc(h.dias) + '" aria-label="Días"><input class="hh" data-i="' + i + '" value="' + esc(h.horas) + '" aria-label="Horario"></div>';
       }).join("") + "</div>" +

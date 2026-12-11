@@ -282,3 +282,11 @@ fieldset.field legend{font-weight:500;color:var(--ink);font-size:.9rem;margin-bo
 #passForm{max-width:520px}
 .check{display:flex;gap:8px;align-items:center;font-size:.92rem;cursor:pointer}
 .check input{width:18px;height:18px;accent-color:var(--mauve-d,#8E5A63)}
+
+/* Turnos: cómo reservan */
+.modos{display:grid;gap:10px}
+.modo{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1.5px solid #E8D9DC;border-radius:14px;cursor:pointer;background:#fff}
+.modo.is-on{border-color:var(--mauve-d,#8E5A63);background:#FBF5F6}
+.modo input{margin-top:3px;width:18px;height:18px;accent-color:var(--mauve-d,#8E5A63);flex:none}
+.modo b{display:block}
+.modo small{display:block;color:var(--ink-2,#6b5a5d);margin-top:2px}

@@ -16,7 +16,11 @@ window.VA_DEFAULT = {
     googleUrl: "https://maps.google.com/?cid=5159012006389925065",
     googleNota: "5,0",
     googleTotal: 2,
-    aviso: "Diciembre: piernas completas + cavado con 25% off. Reservá tu turno online."
+    aviso: "Diciembre: piernas completas + cavado con 25% off. Reservá tu turno online.",
+    // Cómo reservan las clientas desde la página: "whatsapp" (por ahora), "reservo" o "agendame".
+    // Agendame sigue configurado en main.js (TURNOS) para cuando se pase.
+    turnosModo: "whatsapp",
+    reservo: "https://agendamiento.reservo.cl/mireservo/Estetica-V-A"
   },
   horarios: [
     { dias: "Lunes y miércoles", horas: "12:00 a 20:00 h", d: [1, 3] },

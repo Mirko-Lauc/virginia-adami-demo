@@ -16,7 +16,7 @@ function img(v) {
   return s;
 }
 
-const LOCAL_KEYS = ["wa", "waVisible", "direccion", "ciudad", "comoLlegar", "email", "instagram", "linkResena", "googleUrl", "googleNota", "aviso"];
+const LOCAL_KEYS = ["wa", "waVisible", "direccion", "ciudad", "comoLlegar", "email", "instagram", "linkResena", "googleUrl", "googleNota", "aviso", "turnosModo", "reservo"];
 
 const LISTS = {
   horarios: (h) => ({ dias: str(h.dias, 80), horas: str(h.horas, 80), d: Array.isArray(h.d) ? h.d.slice(0, 7).map((n) => int(n, 0, 6)) : [] }),
@@ -47,6 +47,9 @@ export function cleanContent(raw) {
   if (L.googleTotal != null) out.local.googleTotal = int(L.googleTotal, 0, 100000);
   out.local.wa = str(out.local.wa, 20).replace(/\D/g, "");
   if (out.local.wa && (out.local.wa.length < 10 || out.local.wa.length > 15)) throw new Error("El número de WhatsApp no es válido.");
+  // Cómo reservan las clientas: por WhatsApp (por ahora), con su Reservo o con Agendame.
+  if (out.local.turnosModo != null && !["whatsapp", "reservo", "agendame"].includes(out.local.turnosModo)) out.local.turnosModo = "whatsapp";
+  if (out.local.reservo && !/^https:\/\/[^\s"<>]+$/.test(out.local.reservo)) throw new Error("El link de Reservo tiene que empezar con https://");
   if (raw.descuentos && typeof raw.descuentos === "object") {
     out.descuentos = {};
     for (const n of [2, 3, 4, 5]) out.descuentos[n] = int(raw.descuentos[n], 0, 90);
