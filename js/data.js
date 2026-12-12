@@ -35,7 +35,7 @@ window.VA_DEFAULT = {
     { nombre: "Extremidades superiores", zonas: [{ n: "Brazo completo", p: 27000 }, { n: "Medio brazo", p: 18000 }] },
     { nombre: "Pelvis", zonas: [{ n: "Cavado completo", p: 28000 }, { n: "Cavado simple", p: 24000 }, { n: "Glúteos", p: 20000 }] },
     { nombre: "Extremidades inferiores", zonas: [{ n: "Media pierna alta", p: 32000 }, { n: "Media pierna baja", p: 28000 }, { n: "Piernas completas", p: 46000 }] },
-    { nombre: "Otras", zonas: [{ n: "Zona pequeña (manos, pies, bozo, mentón, tira de abdomen, tira de cola, nuca, cuello)", p: 15000 }] }
+    { nombre: "Zonas pequeñas", zonas: [{ n: "Manos", p: 15000 }, { n: "Pies", p: 15000 }, { n: "Bozo", p: 15000 }, { n: "Mentón", p: 15000 }, { n: "Tira de abdomen", p: 15000 }, { n: "Tira de cola", p: 15000 }, { n: "Nuca", p: 15000 }, { n: "Cuello", p: 15000 }] }
   ],
   // % de descuento según cuántas zonas se combinan en la misma sesión (5 = 5 o más)
   descuentos: { 2: 10, 3: 20, 4: 30, 5: 35 },

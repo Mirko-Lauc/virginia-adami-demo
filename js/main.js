@@ -65,7 +65,7 @@
   /* ---------- Calculadora de precios ---------- */
   var elegidas = [];
   $("#zones").innerHTML = D.zonas.filter(function (g) { return g.zonas.length; }).map(function (g) {
-    return '<div class="zgroup"><h3>' + esc(g.nombre) + "</h3>" + g.zonas.map(function (z) {
+    return '<div class="zgroup"><h3>' + esc(g.nombre) + "</h3>" + (/peque/i.test(g.nombre) ? '<p class="zgroup__note">Cada una cuenta como una zona. Podés marcar varias.</p>' : "") + g.zonas.map(function (z) {
       return '<label class="zone"><input type="checkbox" value="' + esc(z.n) + '" data-p="' + z.p + '"><span class="zone__box"></span><span class="zone__name">' + esc(z.n) + '</span><span class="zone__price">' + money(z.p) + "</span></label>";
     }).join("") + "</div>";
   }).join("");

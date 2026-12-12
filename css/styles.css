@@ -165,8 +165,10 @@ p{margin:0 0 1em}
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
 .card{background:#fff;border-radius:22px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
-.card__img{position:relative;aspect-ratio:4/3;overflow:hidden}
+.card__img{position:relative;aspect-ratio:1;overflow:hidden}
 .card__img img{width:100%;height:100%;object-fit:cover}
+.card__img img[src*="facial"]{object-position:50% 0}
+.card__img img[src*="skincare"]{object-position:50% 78%}
 .card__body{padding:22px 24px 24px;display:flex;flex-direction:column;flex:1}
 .card__body p{color:var(--ink-2);font-size:.97rem}
 .card__foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
@@ -536,3 +538,5 @@ p{margin:0 0 1em}
 .shop-line b{display:block;font:500 1.1rem var(--f-sans);color:var(--plum);margin-bottom:2px}
 .shop-line:hover{border-color:var(--mauve)}
 .shop-line.is-on{border-color:var(--mauve-d);box-shadow:0 0 0 3px rgba(142,90,99,.16)}
+
+.zgroup__note{margin:-4px 0 10px;font-size:14px;color:var(--ink-2,#6b5a5d)}
