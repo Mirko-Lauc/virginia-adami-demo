@@ -139,7 +139,7 @@
     $(".book__txt .eyebrow", bk).textContent = MODO === "whatsapp" ? "Turnos" : "Turnos online";
     $(".book__txt h2", bk).textContent = MODO === "whatsapp" ? "Pedí tu turno por WhatsApp" : "Reservá tu turno online";
     $(".book__txt > p:not(.eyebrow)", bk).textContent = MODO === "whatsapp"
-      ? "Elegí el tratamiento y se abre mi WhatsApp con el mensaje listo. Te respondo yo y coordinamos el día y horario que te quede cómodo."
+      ? "Marcá tus zonas en la calculadora de precios y tocá \u201cPedir turno con estas zonas\u201d: se abre mi WhatsApp con el detalle y el precio. Te respondo yo y coordinamos el día y horario."
       : "Elegís el tratamiento, el día y el horario entre los que están libres.";
     $(".wa-preview", bk).hidden = true;
     var perks = $(".perks", bk);
@@ -147,11 +147,15 @@
       perks.innerHTML = [["wa", "Te respondo yo", "Atención personal, sin vueltas."], ["cal", "Día y horario a tu medida", "Coordinamos según mis horarios de atención."], ["swap", "Cambios fáciles", "Si no podés venir, avisame con 48 h."]].map(function (x) {
         return '<li><span class="ico ico--sm">' + ICONS[x[0]] + "</span><div><b>" + x[1] + "</b>" + x[2] + "</div></li>";
       }).join("");
+      // Por ahora los turnos se piden solo desde la calculadora (pedido de Virginia, 15/12).
+      $(".book__card > .book__kicker", bk).hidden = true;
+      $("#tlist").hidden = true;
       var todos = $(".book__card > .js-book", bk);
-      todos.textContent = "Pedí tu turno por WhatsApp";
-      todos.href = waLink("Hola Virginia, quería pedir un turno.");
+      todos.textContent = "Elegir mis zonas en la calculadora";
+      todos.href = "#precios"; todos.target = "_self"; todos.rel = "";
       $(".book__wa", bk).hidden = true;
-      $(".book__alt", bk).hidden = true;
+      $(".book__alt", bk).innerHTML = 'Para Cristal Skin o asesoramiento skin care, <a href="' + waLink("Hola Virginia, quería consultar por un turno.") + '" target="_blank" rel="noopener">escribime por WhatsApp</a>.';
+      $$('a[href="#turnos"]').forEach(function (a) { if (!a.classList.contains("skip")) a.href = "#precios"; });
     } else {
       perks.hidden = true;
     }
