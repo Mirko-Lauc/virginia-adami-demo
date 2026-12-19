@@ -3,9 +3,12 @@
 (function () {
   "use strict";
   var WA_MIRKO = "5493875461860";
-  var KEY = "va-cuestionario-v1";
+  /* Otra página puede traer sus propias preguntas en window.CUEST = { key, titulo, otroSiempre, pasos } */
+  var CFG = window.CUEST || {};
+  var KEY = CFG.key || "va-cuestionario-v1";
+  var TITULO = CFG.titulo || "Mi página final · Virginia Adami";
 
-  var PASOS = [
+  var PASOS = CFG.pasos || [
     { t: "Tu objetivo", i: "Lo primero: para qué querés la página. Con esto decido qué se ve más.", q: [
       { id: "objetivos", tipo: "orden", t: "Ordená tus objetivos, del más importante al menos importante", h: "Usá las flechas ▲ ▼ para subir o bajar cada uno.",
         items: ["Que me reserven más turnos de láser", "Vender más productos Siluma", "Que me encuentren clientas nuevas en Google e Instagram", "Contestar menos preguntas por WhatsApp", "Que se vea lo profesional que es mi trabajo"] },
@@ -103,6 +106,8 @@
     ]}
   ];
 
+  if (CFG.otroSiempre) PASOS.forEach(function (p) { p.q.forEach(function (q) { if (q.tipo === "radio" || q.tipo === "check") q.otro = true; }); });
+
   /* ---------- estado ---------- */
   var A = {};
   try { A = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { A = {}; }
@@ -128,9 +133,29 @@
   function campoOtro(q) {
     return '<input class="in otro" data-otro="' + q.id + '" placeholder="' + esc(q.otroT || "Contame cuál") + '" value="' + esc(A[q.id + "_otro"] || "") + '">';
   }
+  function valQ(q) {
+    var v = A[q.id];
+    if (v === undefined && q.def) v = q.def.slice ? q.def.slice() : q.def;
+    if (q.tipo === "filas" && !Array.isArray(v)) v = (q.ej || [["", ""]]).map(function (r) { return [r[0], r[1] || ""]; });
+    return v;
+  }
   function htmlQ(q) {
     var head = '<span class="q__t">' + esc(q.t) + "</span>" + (q.h ? '<span class="q__h">' + esc(q.h) + "</span>" : "");
-    var v = A[q.id];
+    var v = valQ(q);
+    if (q.tipo === "html") return '<div class="q q--html">' + (q.t ? head : "") + q.html + "</div>";
+    if (q.tipo === "min") {
+      var mv = v || {};
+      return '<div class="q" role="group" aria-label="' + esc(q.t) + '">' + head + '<div class="mins">' + q.items.map(function (it) {
+        return '<label class="mins__row"><span>' + esc(it) + '</span><span class="mins__in"><input class="in" type="number" inputmode="numeric" min="0" max="300" step="5" data-min="' + q.id + '" data-k="' + esc(it) + '" value="' + esc(mv[it] || "") + '" aria-label="Minutos de ' + esc(it) + '"><small>min</small></span></label>';
+      }).join("") + "</div></div>";
+    }
+    if (q.tipo === "filas") {
+      return '<div class="q" role="group" aria-label="' + esc(q.t) + '">' + head + '<div class="filas">' + v.map(function (r, i) {
+        return '<div class="filas__row"><input class="in" data-fila="' + q.id + '" data-i="' + i + '" data-c="0" placeholder="' + esc(q.cols[0]) + '" value="' + esc(r[0]) + '" aria-label="' + esc(q.cols[0]) + " " + (i + 1) + '">' +
+          '<span class="mins__in"><input class="in" type="number" inputmode="numeric" min="0" max="300" step="5" data-fila="' + q.id + '" data-i="' + i + '" data-c="1" placeholder="' + esc(q.cols[1]) + '" value="' + esc(r[1]) + '" aria-label="' + esc(q.cols[1]) + " " + (i + 1) + '"><small>min</small></span>' +
+          '<button type="button" class="ib" data-del="' + q.id + '" data-i="' + i + '" aria-label="Sacar esta fila">×</button></div>';
+      }).join("") + '</div><button type="button" class="btn btn--ghost btn--add" data-add="' + q.id + '">+ ' + esc(q.add || "Agregar otro") + "</button></div>";
+    }
     if (q.tipo === "text") return '<label class="q">' + head + '<input class="in" type="' + (q.inType || "text") + '" data-q="' + q.id + '" placeholder="' + esc(q.ph || "") + '" value="' + esc(v || "") + '"></label>';
     if (q.tipo === "area") return '<label class="q">' + head + '<textarea class="ta" data-q="' + q.id + '">' + esc(v || "") + "</textarea></label>";
     if (q.tipo === "radio" || q.tipo === "check") {
@@ -198,10 +223,17 @@
 
   /* ---------- eventos ---------- */
   var form = $("form");
+  function qDe(id) { return PASOS[paso].q.filter(function (x) { return x.id === id; })[0]; }
+  function repintar(sel) {
+    var y = window.scrollY; $("stepQ").innerHTML = PASOS[paso].q.map(htmlQ).join(""); window.scrollTo(0, y);
+    var el = sel && form.querySelector(sel); if (el) el.focus();
+  }
   form.addEventListener("input", function (e) {
     var t = e.target;
     if (t.dataset.q) A[t.dataset.q] = t.value;
     else if (t.dataset.otro) A[t.dataset.otro + "_otro"] = t.value;
+    else if (t.dataset.min) { var m = A[t.dataset.min] || {}; m[t.dataset.k] = t.value; A[t.dataset.min] = m; }
+    else if (t.dataset.fila) { var fq = qDe(t.dataset.fila), fv = valQ(fq); fv[+t.dataset.i][+t.dataset.c] = t.value; A[fq.id] = fv; }
     else if (t.dataset.trio) { var a = A[t.dataset.trio] || ["", "", ""]; a[+t.dataset.i] = t.value; A[t.dataset.trio] = a; }
     else if (t.type === "radio") A[t.name] = t.value;
     else if (t.type === "checkbox") A[t.name] = [].map.call(form.querySelectorAll('input[name="' + t.name + '"]:checked'), function (x) { return x.value; });
@@ -221,6 +253,12 @@
       var y = window.scrollY; $("stepQ").innerHTML = PASOS[paso].q.map(htmlQ).join(""); window.scrollTo(0, y);
       var again = form.querySelector('[data-' + (d.up ? "up" : d.down ? "down" : "sw") + '="' + id + '"][data-i="' + (d.up ? i - 1 : d.down ? i + 1 : i) + '"]');
       if (again && !again.disabled) again.focus();
+    } else if (d.add || d.del) {
+      q = qDe(d.add || d.del); v = valQ(q);
+      if (d.add) v.push(["", ""]); else v.splice(+d.i, 1);
+      if (!v.length) v.push(["", ""]);
+      A[q.id] = v; guardar();
+      repintar(d.add ? '[data-fila="' + q.id + '"][data-i="' + (v.length - 1) + '"][data-c="0"]' : '[data-add="' + q.id + '"]');
     } else if (d.pri) {
       v = A[d.pri] || {};
       v[d.k] = v[d.k] === d.v ? undefined : d.v;
@@ -242,12 +280,16 @@
 
   /* ---------- resumen ---------- */
   function resumen() {
-    var out = ["*Mi página final · Virginia Adami*"];
+    var out = ["*" + TITULO + "*"];
     PASOS.forEach(function (p, n) {
       var lineas = [];
       p.q.forEach(function (q) {
-        var v = A[q.id], r = "";
-        if (q.tipo === "text" || q.tipo === "area") r = (v || "").trim();
+        var v = valQ(q), r = "";
+        if (q.tipo === "html") return;
+        if (q.tipo === "min") r = q.items.filter(function (it) { return v && String(v[it] || "").trim(); }).map(function (it) { return "\n  " + it + ": " + v[it] + " min"; }).join("");
+        else if (q.tipo === "filas") r = v.filter(function (x) { return x[0].trim() && String(x[1]).trim(); }).map(function (x) { return "\n  " + x[0].trim() + ": " + x[1] + " min"; }).join("") +
+          (A[q.id] === undefined ? [] : v).filter(function (x) { return x[0].trim() && !String(x[1]).trim(); }).map(function (x) { return "\n  " + x[0].trim() + ": (sin tiempo)"; }).join("");
+        else if (q.tipo === "text" || q.tipo === "area") r = (v || "").trim();
         else if (q.tipo === "radio") r = v || "";
         else if (q.tipo === "check") r = (v || []).join(", ");
         else if (q.tipo === "orden") {
