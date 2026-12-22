@@ -34,14 +34,44 @@
   var WAI = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 14.4c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.1-.7.1-.2.3-.8.9-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5 2.5 1 3 .8 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2z"/></svg>';
   function I(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (P[n] || "") + "</svg>"; }
   var canUndo = false;
+  // base: lo último que quedó guardado. vistas: las versiones del servidor que este panel ya conoce.
+  var base = null, vistas = [], cola = Promise.resolve(), BORRADOR = "va_sin_guardar";
+  var copia = function (o) { return JSON.parse(JSON.stringify(o)); };
+  var limpio = function (d) { var c = copia(d); delete c.pedidos; return c; };
+  function borrador(on) {
+    try { if (on) localStorage.setItem(BORRADOR, JSON.stringify({ base: base, d: limpio(D) })); else localStorage.removeItem(BORRADOR); } catch (e) {}
+  }
+  function mandar(vuelta) {
+    var enviado = limpio(D);
+    return VA.save(D, vistas).then(function (j) { base = enviado; vistas.push(j.rev); return j; }, function (e) {
+      if (e.status !== 409 || !e.data || !e.data.content || vuelta > 2) throw e;
+      // Otro aparato guardó después: se suman los dos cambios y se vuelve a mandar.
+      var ped = D.pedidos; D = VA.juntar(base, limpio(D), e.data.content); D.pedidos = ped;
+      base = Object.assign(copia(base), copia(e.data.content)); vistas.push(e.data.rev);
+      return mandar(vuelta + 1).then(function (j) { j.junto = true; return j; });
+    });
+  }
+  function guardar() {
+    borrador(true);
+    var r = cola.then(function () { return mandar(0); });
+    cola = r.then(function () { if (JSON.stringify(base) === JSON.stringify(limpio(D))) borrador(false); }, function () {});
+    return r;
+  }
+  function sinGuardar(m) {
+    var b = $("noSave"); b.hidden = !m; if (!m) return;
+    b.innerHTML = "<span><b>No se guardó.</b> " + esc(m) + ' No cierres el panel.</span><button type="button" class="btn btn--light">Reintentar</button>';
+    b.querySelector("button").addEventListener("click", function () { save(); });
+  }
+  window.addEventListener("beforeunload", function (e) { if (VA.SERVER && !$("noSave").hidden) { e.preventDefault(); e.returnValue = ""; } });
   function save(msg) {
-    var r = VA.save(D);
+    var r = VA.SERVER ? guardar() : VA.save(D);
     if (!VA.SERVER) { if (r) toast(msg || "Guardado. Ya se ve en la página."); else toast("No hay más espacio. Probá con fotos más livianas."); return; }
     toast("Guardando…");
-    r.then(function (j) { canUndo = !!j.canUndo; toast(msg || "Guardado. Ya se ve en la página."); },
-      function (e) { if (e.status === 401) salir(e.message); else toast(e.message); });
+    r.then(function (j) { canUndo = !!j.canUndo; sinGuardar(""); if (j.junto && !document.querySelector("dialog[open]")) go(view); toast(msg || "Guardado. Ya se ve en la página."); },
+      function (e) { if (e.status === 401) salir("Tu sesión terminó. Entrá de nuevo y se guarda lo que estabas cargando."); else { sinGuardar(e.message); toast("No se guardó"); } });
   }
-  function toast(m) { var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2800); }
+  // Con una ventana abierta el aviso va adentro: afuera queda tapado y no se lee.
+  function toast(m) { var t = $("toast"), caja = document.querySelector("dialog[open]") || document.body; if (t.parentNode !== caja) { caja.appendChild(t); void t.offsetWidth; } t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 2800); }
   function totalPedido(p) { return p.items.reduce(function (s, it) { return s + it.precio * it.qty; }, 0); }
   function cuando(iso) { try { return new Date(iso).toLocaleString("es-AR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }); } catch (e) { return iso; } }
   function slug(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-"); }
@@ -55,7 +85,13 @@
       D = VA.merge(JSON.parse(JSON.stringify(window.VA_DEFAULT)), r[0].content);
       D.solicitudes = r[0].solicitudes || []; D.pedidos = r[1].pedidos || []; canUndo = !!r[0].canUndo;
       // La primera vez guarda lo de data.js, así el servidor conoce los productos y sus precios (los pedidos los toman de ahí).
-      if (!r[0].content) return VA.save(D);
+      base = limpio(D); vistas = r[0].rev ? [r[0].rev] : [];
+      if (!r[0].content) return guardar();
+      var pend = null; try { pend = JSON.parse(localStorage.getItem(BORRADOR) || "null"); } catch (e) {}
+      if (pend && pend.base && pend.d) { // quedó algo sin guardar la última vez en este aparato
+        var ped = D.pedidos; D = VA.juntar(pend.base, pend.d, limpio(D)); D.pedidos = ped;
+        return guardar().then(function () { sinGuardar(""); setTimeout(function () { toast("Se guardó lo que había quedado pendiente."); }, 300); }, function (e) { sinGuardar(e.message); });
+      }
     });
   }
   function loginErr(m) { $("lErr").textContent = m; $("lErr").hidden = !m; }
@@ -170,7 +206,7 @@
   $("mForm").addEventListener("submit", function (e) {
     e.preventDefault();
     var t = $("mTit").value.trim(); if (!t) { $("mTit").focus(); toast("Poné un título"); return; }
-    var p = mEdit || { id: "pr" + Date.now() };
+    var p = (mEdit && D.promos.filter(function (x) { return x.id === mEdit.id; })[0]) || mEdit || { id: "pr" + Date.now() };
     Object.assign(p, { titulo: t, texto: $("mTxt").value.trim(), etiqueta: $("mTag").value.trim(), hasta: $("mHasta").value, activa: $("mAct").checked,
       zonas: Array.prototype.map.call($("mZonas").querySelectorAll("input:checked"), function (i) { return i.value; }) });
     if (!mEdit) D.promos.unshift(p);
@@ -178,7 +214,7 @@
   });
   $("mDelete").addEventListener("click", function () {
     if (!mEdit || !confirm("¿Eliminar la promo \"" + mEdit.titulo + "\"?")) return;
-    D.promos = D.promos.filter(function (x) { return x !== mEdit; }); mm.close(); save("Promo eliminada"); listPromos();
+    D.promos = D.promos.filter(function (x) { return x.id !== mEdit.id; }); mm.close(); save("Promo eliminada"); listPromos();
   });
 
   /* ---------- Precios ---------- */
@@ -256,10 +292,10 @@
       save(p.stock ? "Marcado con stock" : "Marcado sin stock: en la página aparece \"Avisame\"");
     });
   };
-  var pm = $("pModal"), editing = null, imgData = null;
+  var pm = $("pModal"), editing = null, imgData = null, subiendo = 0;
   $("pClose").innerHTML = I("x"); $("dropIco").innerHTML = I("image");
   function openForm(id) {
-    editing = id ? byId(id) : null; imgData = editing ? editing.img : null;
+    editing = id ? byId(id) : null; imgData = editing ? editing.img : null; subiendo = 0;
     $("pTitle").textContent = editing ? "Editar producto" : "Nuevo producto";
     $("pName").value = editing ? editing.nombre : ""; $("pTipo").value = editing ? editing.tipo || "" : "";
     $("pPrice").value = editing && editing.precio ? editing.precio : ""; $("pDesc").value = editing ? editing.txt || "" : "";
@@ -292,14 +328,15 @@
       im.onload = function () {
         var s = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement("canvas");
         c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        // Fondo blanco: sin esto, las fotos PNG sin fondo quedaban negras.
+        var g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
         if (!VA.SERVER) { imgData = c.toDataURL("image/jpeg", 0.8); showImg(imgData); return; }
         // Con servidor la foto se sube y queda guardada con su dirección (api/img/...).
-        toast("Subiendo la foto…");
+        var turno = subiendo = Date.now(); showImg(c.toDataURL("image/jpeg", 0.8)); toast("Subiendo la foto…");
         c.toBlob(function (blob) {
           fetch("api/upload", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "image/jpeg", "X-VA": "1" }, body: blob })
             .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "No se pudo subir la foto."); return j; }); })
-            .then(function (j) { imgData = j.url; showImg(imgData); toast("Foto lista. Tocá Guardar."); }, function (x) { toast(x.message || "No se pudo subir la foto."); });
+            .then(function (j) { if (subiendo !== turno) return; subiendo = 0; imgData = j.url; toast("Foto lista. Tocá Guardar."); }, function (x) { if (subiendo !== turno) return; subiendo = 0; showImg(imgData); toast(x.message || "No se pudo subir la foto."); });
         }, "image/jpeg", 0.82);
       };
       im.src = fr.result;
@@ -311,9 +348,10 @@
     var name = $("pName").value.trim(), price = Math.round(+$("pPrice").value);
     var cats = Array.prototype.map.call($("pCats").querySelectorAll("input:checked"), function (i) { return i.value; });
     if (!name) { $("pName").focus(); toast("Poné el nombre del producto"); return; }
+    if (subiendo) { toast("Esperá un segundo: se está subiendo la foto"); return; }
     if (!imgData) { toast("Subí una foto del producto"); return; }
-    if (!cats.length) { toast("Elegí al menos una categoría"); return; }
-    var p = editing || { id: "p" + Date.now() };
+    if (!cats.length) { $("pCats").scrollIntoView({ block: "center" }); toast("Elegí al menos una categoría"); return; }
+    var p = (editing && byId(editing.id)) || editing || { id: "p" + Date.now() };
     Object.assign(p, { nombre: name, tipo: $("pTipo").value.trim(), precio: price > 0 ? price : null, txt: $("pDesc").value.trim(), img: imgData, cats: cats, stock: $("pStock").checked, visible: $("pVis").checked, linea: $("pLinea").value === "otros" ? "otros" : "siluma" });
     if (!editing) D.productos.unshift(p);
     pm.close(); save(editing ? "Producto actualizado. Ya se ve en la tienda." : "Producto cargado. Ya se ve en la tienda.");
@@ -321,7 +359,7 @@
   });
   $("pDelete").addEventListener("click", function () {
     if (!editing || !confirm("¿Eliminar \"" + editing.nombre + "\"? No se puede deshacer.")) return;
-    D.productos = D.productos.filter(function (p) { return p !== editing; }); pm.close(); save("Producto eliminado"); R.tienda();
+    D.productos = D.productos.filter(function (p) { return p.id !== editing.id; }); pm.close(); save("Producto eliminado"); R.tienda();
   });
 
   /* ---------- Pedidos ---------- */

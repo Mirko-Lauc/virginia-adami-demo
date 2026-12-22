@@ -79,6 +79,13 @@ async function passVersion(env) {
   return (rec && rec.v) || 0;
 }
 
+// Huella de lo guardado: el panel la usa para saber si otro celular o compu guardó algo después.
+export async function revOf(text) {
+  if (!text) return "";
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(h)].slice(0, 8).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
 function sessionMsg(exp, ver) { return ver ? "s." + exp + "." + ver : "s." + exp; }
 
 export async function sessionCookie(env) {

@@ -33,19 +33,39 @@
       body: body === undefined ? undefined : JSON.stringify(body)
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) { var e = new Error(j.error || "No se pudo guardar. Revisá tu conexión."); e.status = r.status; throw e; }
+        if (!r.ok) { var e = new Error(j.error || "No se pudo guardar. Revisá tu conexión."); e.status = r.status; e.data = j; throw e; }
         return j;
       });
     }, function () { throw new Error("Sin conexión. Revisá internet y probá de nuevo."); });
   }
 
   // Guardar: con servidor devuelve una promesa; en la demo, true o false.
-  function save(d) {
+  function save(d, vistas) {
     if (SERVER) {
-      var c = clone(d); delete c.pedidos;
+      var c = clone(d); delete c.pedidos; if (vistas) c._vistas = vistas.slice(-40);
       return api("content", "PUT", c);
     }
     try { localStorage.setItem(KEY, JSON.stringify(d)); return true; } catch (e) { return false; }
+  }
+  // Junta lo que cambió este panel (mio, a partir de base) con lo que guardó otro aparato (otro).
+  function juntar(base, mio, otro) {
+    var igual = function (a, b) { return JSON.stringify(a) === JSON.stringify(b); };
+    var conId = function (l) { return Array.isArray(l) && l.every(function (x) { return x && x.id; }); };
+    var porId = function (l) { var m = {}; (l || []).forEach(function (x) { m[x.id] = x; }); return m; };
+    var out = clone(mio);
+    Object.keys(otro).forEach(function (k) {
+      var b = base[k], m = mio[k], o = otro[k];
+      if (igual(m, b)) { out[k] = k === "local" ? Object.assign({}, m, o) : clone(o); return; }
+      if (k === "local") {
+        Object.keys(o).forEach(function (c) { if (igual(m[c], (b || {})[c])) out.local[c] = o[c]; });
+        return;
+      }
+      if (!conId(m) || !conId(o) || !conId(b || [])) return; // sin id (precios, horarios): vale lo de este panel
+      var B = porId(b), M = porId(m), O = porId(o);
+      out[k] = clone(m.filter(function (x) { return !O[x.id] && (!B[x.id] || !igual(x, B[x.id])); }).concat(
+        o.filter(function (x) { return M[x.id] || !B[x.id]; }).map(function (x) { return M[x.id] && !igual(M[x.id], B[x.id]) ? M[x.id] : x; })));
+    });
+    return out;
   }
   function reset() { try { localStorage.removeItem(KEY); } catch (e) {} }
 
@@ -56,5 +76,5 @@
   function promoVigente(p) { return p.activa && (!p.hasta || p.hasta >= hoyISO()); }
   function fechaCorta(iso) { try { return new Date(iso + "T12:00:00").toLocaleDateString("es-AR", { day: "numeric", month: "long" }); } catch (e) { return iso; } }
 
-  window.VA = { load: load, merge: merge, save: save, reset: reset, api: api, SERVER: SERVER, pesos: pesos, esc: esc, promoVigente: promoVigente, fechaCorta: fechaCorta, KEY: KEY };
+  window.VA = { load: load, merge: merge, juntar: juntar, save: save, reset: reset, api: api, SERVER: SERVER, pesos: pesos, esc: esc, promoVigente: promoVigente, fechaCorta: fechaCorta, KEY: KEY };
 })();
