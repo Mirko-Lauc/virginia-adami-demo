@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Allura&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css?v=13">
-  <link rel="stylesheet" href="css/admin.css?v=15">
+  <link rel="stylesheet" href="css/admin.css?v=16">
 </head>
 <body class="admin">
   <!-- INGRESO -->
@@ -97,6 +97,7 @@
           <label class="field"><span>Etiqueta (opcional)</span><input id="mTag" maxlength="12" placeholder="Ej.: 25% off"></label>
           <label class="field"><span>Válida hasta</span><input id="mHasta" type="date"><small>Al vencer se saca sola de la página</small></label>
         </div>
+        <fieldset class="mzonas"><legend>Zonas de láser en promo (opcional)</legend><small>Cuando alguien marque todas estas zonas en la calculadora, le avisa que tienen un descuento especial del mes.</small><div id="mZonas" class="mzonas__list"></div></fieldset>
         <label class="tgl"><input type="checkbox" id="mAct" checked><span></span>Se ve en la página</label>
       </div>
       <div class="pform__foot">
@@ -114,6 +115,6 @@
   <script>if (!/\.github\.io$/.test(location.hostname)) document.write('<script src="api/datos"><\/script>');</script>
   <script src="js/data.js?v=20"></script>
   <script src="js/store.js?v=14"></script>
-  <script src="js/admin.js?v=15"></script>
+  <script src="js/admin.js?v=16"></script>
 </body>
 </html>

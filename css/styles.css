@@ -540,3 +540,7 @@ p{margin:0 0 1em}
 .shop-line.is-on{border-color:var(--mauve-d);box-shadow:0 0 0 3px rgba(142,90,99,.16)}
 
 .zgroup__note{margin:-4px 0 10px;font-size:14px;color:var(--ink-2,#6b5a5d)}
+
+/* Calculadora: zonas elegidas que están en promo */
+.calc__promo{background:var(--mauve-d);color:#fff;border-radius:12px;padding:10px 14px;margin:10px 0 0;font-size:.92rem;line-height:1.4}
+.calc__promo b{display:block}

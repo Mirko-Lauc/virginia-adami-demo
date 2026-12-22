@@ -70,6 +70,17 @@
     }).join("") + "</div>";
   }).join("");
 
+  // Promos del mes con zonas (panel → Promociones): avisan cuando están marcadas todas las suyas.
+  function promosElegidas() {
+    var marcadas = elegidas.map(function (z) { return z.nombre; });
+    return D.promos.filter(function (p) {
+      return VA.promoVigente(p) && (p.zonas || []).length && p.zonas.every(function (z) { return marcadas.indexOf(z) > -1; });
+    });
+  }
+  function promoTexto() {
+    return promosElegidas().map(function (p) { return p.titulo + (p.etiqueta ? " (" + p.etiqueta + ")" : ""); }).join(" y ");
+  }
+
   function calc() {
     elegidas = $$("#zones input:checked").map(function (i) { return { nombre: i.value, precio: +i.dataset.p }; });
     var n = elegidas.length;
@@ -91,8 +102,11 @@
     else hint = "¡Tenés el descuento máximo del " + pct(5) + "%!";
     if (n && sub - d - c < sub) hint = (d + c > 0 ? "Ahorrás " + money(d + c) + ". " : "") + hint;
     $("#cHint").textContent = hint;
+    var enPromo = promoTexto();
+    $("#cPromo").hidden = !enPromo;
+    $("#cPromo").innerHTML = enPromo ? "<b>¡Descuento especial del mes!</b>" + esc(enPromo) + ". El total de arriba no lo incluye: te lo confirmo por WhatsApp." : "";
     $("#toBook").disabled = !n;
-    $("#toWa").href = waLink(n ? "Hola Virginia, quería consultar por estas zonas: " + elegidas.map(function (z) { return z.nombre; }).join(", ") + "." : "Hola Virginia, quería consultar por los precios de depilación láser.");
+    $("#toWa").href = waLink(n ? "Hola Virginia, quería consultar por estas zonas: " + elegidas.map(function (z) { return z.nombre; }).join(", ") + "." + (enPromo ? " Vi la promo del mes: " + enPromo + "." : "") : "Hola Virginia, quería consultar por los precios de depilación láser.");
     return total;
   }
   $("#zones").addEventListener("change", calc);
@@ -103,7 +117,7 @@
     if (MODO === "whatsapp") {
       var total = calc();
       window.open(waLink("Hola Virginia, quería pedir un turno de depilación láser para estas zonas: " + elegidas.map(function (z) { return z.nombre; }).join(", ") +
-        ". Según la calculadora de la página son " + money(total) + " por sesión" + ($("#cash").checked ? " pagando en efectivo" : "") + "."), "_blank", "noopener");
+        ". Según la calculadora de la página son " + money(total) + " por sesión" + ($("#cash").checked ? " pagando en efectivo" : "") + "." + (promoTexto() ? " Vi la promo del mes: " + promoTexto() + "." : "")), "_blank", "noopener");
       toast("Te abrimos WhatsApp con tus zonas. Virginia te responde para coordinar el día.");
       return;
     }

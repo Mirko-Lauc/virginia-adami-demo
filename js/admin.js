@@ -159,6 +159,10 @@
     $("mTitle").textContent = mEdit ? "Editar promo" : "Nueva promo";
     $("mTit").value = mEdit ? mEdit.titulo : ""; $("mTxt").value = mEdit ? mEdit.texto : "";
     $("mTag").value = mEdit ? mEdit.etiqueta || "" : ""; $("mHasta").value = mEdit ? mEdit.hasta || "" : "";
+    var enPromo = (mEdit && mEdit.zonas) || [];
+    $("mZonas").innerHTML = D.zonas.reduce(function (a, g) { return a.concat(g.zonas); }, []).map(function (z) {
+      return '<label class="chk"><input type="checkbox" value="' + esc(z.n) + '"' + (enPromo.indexOf(z.n) > -1 ? " checked" : "") + "><span>" + esc(z.n) + "</span></label>";
+    }).join("");
     $("mAct").checked = mEdit ? !!mEdit.activa : true; $("mDelete").hidden = !mEdit;
     mm.showModal(); setTimeout(function () { $("mTit").focus(); }, 50);
   }
@@ -167,7 +171,8 @@
     e.preventDefault();
     var t = $("mTit").value.trim(); if (!t) { $("mTit").focus(); toast("Poné un título"); return; }
     var p = mEdit || { id: "pr" + Date.now() };
-    Object.assign(p, { titulo: t, texto: $("mTxt").value.trim(), etiqueta: $("mTag").value.trim(), hasta: $("mHasta").value, activa: $("mAct").checked });
+    Object.assign(p, { titulo: t, texto: $("mTxt").value.trim(), etiqueta: $("mTag").value.trim(), hasta: $("mHasta").value, activa: $("mAct").checked,
+      zonas: Array.prototype.map.call($("mZonas").querySelectorAll("input:checked"), function (i) { return i.value; }) });
     if (!mEdit) D.promos.unshift(p);
     mm.close(); save(mEdit ? "Promo actualizada. Ya se ve en la página." : "Promo cargada. Ya se ve en la página."); if (view === "promos") listPromos(); else go("promos");
   });
